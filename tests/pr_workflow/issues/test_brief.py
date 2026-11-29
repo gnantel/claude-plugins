@@ -27,9 +27,26 @@ FIXED_PARTS = [
 
 
 @pytest.fixture
-def brief() -> str:
-    template = issues.BRIEF_TEMPLATE.read_text()
-    return issues.render_brief(template, 19, "Delegation brief", "owner/repo")
+def print_brief(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]):
+    def run(title: str = "Delegation brief") -> tuple[str, list]:
+        requests = []
+
+        def fake_gh_json(*arguments: str):
+            requests.append(arguments)
+            if arguments[:2] == ("repo", "view"):
+                return {"nameWithOwner": "owner/repo"}
+            return {"number": 19, "title": title}
+
+        monkeypatch.setattr(gh, "read_json", fake_gh_json)
+        monkeypatch.setattr("sys.argv", ["issues.py", "brief", "19"])
+        issues.main()
+        return capsys.readouterr().out, requests
+    return run
+
+
+@pytest.fixture
+def brief(print_brief) -> str:
+    return print_brief()[0]
 
 
 @pytest.mark.parametrize("fixed_part", FIXED_PARTS)
@@ -47,23 +64,12 @@ def test_each_varying_part_is_marked_for_the_planning_session(brief: str, varyin
     assert "<<FILL:" in line
 
 
-def test_a_title_with_braces_is_kept_as_written() -> None:
-    rendered = issues.render_brief("{title}", 1, "Support {braces}", "owner/repo")
-    assert rendered == "Support {braces}"
+def test_a_title_with_braces_is_kept_as_written(print_brief) -> None:
+    assert "Support {braces}" in print_brief("Support {braces}")[0]
 
 
-def test_the_brief_command_prints_the_rendered_brief_as_plain_text(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    requests = []
+def test_the_brief_command_prints_the_rendered_brief_as_plain_text(print_brief) -> None:
+    output, requests = print_brief()
 
-    def fake_gh_json(*arguments: str):
-        requests.append(arguments)
-        return {"number": 19, "title": "Delegation brief"}
-
-    monkeypatch.setattr(gh, "read_json", fake_gh_json)
-    monkeypatch.setattr(issues, "repository", lambda: "owner/repo")
-    monkeypatch.setattr("sys.argv", ["issues.py", "brief", "19"])
-
-    issues.main()
-
-    assert requests == [("issue", "view", "19", "--json", "number,title")]
-    assert capsys.readouterr().out.startswith("Implement GitHub issue #19 in `owner/repo`: Delegation brief.\n")
+    assert requests[0] == ("issue", "view", "19", "--json", "number,title")
+    assert output.startswith("Implement GitHub issue #19 in `owner/repo`: Delegation brief.\n")

@@ -4,13 +4,13 @@ from pathlib import Path
 
 from cli_tools.command import CommandFailed, run_command
 
-SUMMARY_WORDS = 1
+_SUMMARY_WORDS = 1
 
 
 def run(*arguments: str, cwd: Path | str | None = None, env: dict[str, str] | None = None,
         stdin: str | None = None, allow_failure: bool = False) -> str:
     try:
-        return run_command("git", arguments, summary_words=SUMMARY_WORDS, cwd=cwd, env=env, stdin=stdin)
+        return run_command("git", arguments, summary_words=_SUMMARY_WORDS, cwd=cwd, env=env, stdin=stdin)
     except CommandFailed:
         if allow_failure:
             return ""
@@ -24,7 +24,7 @@ def read(*arguments: str, cwd: Path | str | None = None, env: dict[str, str] | N
 
 def succeeds(*arguments: str, cwd: Path | str | None = None, env: dict[str, str] | None = None) -> bool:
     try:
-        run_command("git", arguments, summary_words=SUMMARY_WORDS, cwd=cwd, env=env)
+        run_command("git", arguments, summary_words=_SUMMARY_WORDS, cwd=cwd, env=env)
     except CommandFailed:
         return False
     return True

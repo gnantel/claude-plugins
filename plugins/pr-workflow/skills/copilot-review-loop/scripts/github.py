@@ -10,9 +10,9 @@ from cli_tools import gh
 COPILOT_REST_LOGIN = "copilot-pull-request-reviewer[bot]"
 COPILOT_GRAPHQL_LOGIN = "copilot-pull-request-reviewer"
 
-COMMENT_FIELDS = "pageInfo { hasNextPage endCursor } nodes { author { login __typename } body url }"
+_COMMENT_FIELDS = "pageInfo { hasNextPage endCursor } nodes { author { login __typename } body url }"
 
-THREADS_QUERY = """
+_THREADS_QUERY = """
 query($owner: String!, $name: String!, $number: Int!, $after: String) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
@@ -23,17 +23,17 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
     }
   }
 }
-""" % COMMENT_FIELDS
+""" % _COMMENT_FIELDS
 
-THREAD_COMMENTS_QUERY = """
+_THREAD_COMMENTS_QUERY = """
 query($thread: ID!, $after: String) {
   node(id: $thread) {
     ... on PullRequestReviewThread { comments(first: 100, after: $after) { %s } }
   }
 }
-""" % COMMENT_FIELDS
+""" % _COMMENT_FIELDS
 
-REPLY_MUTATION = """
+_REPLY_MUTATION = """
 mutation($thread: ID!, $body: String!) {
   addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: $thread, body: $body}) {
     comment { url }
@@ -41,7 +41,7 @@ mutation($thread: ID!, $body: String!) {
 }
 """
 
-RESOLVE_MUTATION = """
+_RESOLVE_MUTATION = """
 mutation($thread: ID!) {
   resolveReviewThread(input: {threadId: $thread}) { thread { isResolved } }
 }
@@ -85,27 +85,27 @@ def request_copilot_review(number: int) -> None:
 def review_threads(repo: str, number: int) -> list[dict]:
     threads, cursor = [], None
     while True:
-        page = gh.graphql(THREADS_QUERY, owner=repo.split("/")[0], name=repo.split("/")[1],
+        page = gh.graphql(_THREADS_QUERY, owner=repo.split("/")[0], name=repo.split("/")[1],
                        number=number, after=cursor)["repository"]["pullRequest"]["reviewThreads"]
         threads.extend(page["nodes"])
         if not page["pageInfo"]["hasNextPage"]:
-            return [with_all_comments(thread) for thread in threads]
+            return [_with_all_comments(thread) for thread in threads]
         cursor = page["pageInfo"]["endCursor"]
 
 
-def with_all_comments(thread: dict) -> dict:
+def _with_all_comments(thread: dict) -> dict:
     comments = thread["comments"]
     while comments["pageInfo"]["hasNextPage"]:
-        page = gh.graphql(THREAD_COMMENTS_QUERY, thread=thread["id"],
+        page = gh.graphql(_THREAD_COMMENTS_QUERY, thread=thread["id"],
                        after=comments["pageInfo"]["endCursor"])["node"]["comments"]
         comments = {"pageInfo": page["pageInfo"], "nodes": comments["nodes"] + page["nodes"]}
     return {**thread, "comments": comments}
 
 
 def reply(thread_id: str, body: str) -> str:
-    response = gh.graphql(REPLY_MUTATION, thread=thread_id, body=body)
+    response = gh.graphql(_REPLY_MUTATION, thread=thread_id, body=body)
     return response["addPullRequestReviewThreadReply"]["comment"]["url"]
 
 
 def resolve(thread_id: str) -> bool:
-    return gh.graphql(RESOLVE_MUTATION, thread=thread_id)["resolveReviewThread"]["thread"]["isResolved"]
+    return gh.graphql(_RESOLVE_MUTATION, thread=thread_id)["resolveReviewThread"]["thread"]["isResolved"]

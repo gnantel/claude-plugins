@@ -20,16 +20,16 @@ class PullRequest:
 
 class GitHubPullRequests:
     def __init__(self, directory: Path) -> None:
-        self.directory = directory
+        self._directory = directory
 
     def default_branch(self) -> str:
-        return self.gh("repo", "view", "--json", "defaultBranchRef", "--jq", ".defaultBranchRef.name")
+        return self._gh("repo", "view", "--json", "defaultBranchRef", "--jq", ".defaultBranchRef.name")
 
     def for_branch(self, branch: str) -> list[PullRequest]:
         json_fields = "number,state,headRefOid,mergedAt"
-        listing = self.gh("pr", "list", "--head", branch, "--state", "all", "--limit", "100", "--json", json_fields)
+        listing = self._gh("pr", "list", "--head", branch, "--state", "all", "--limit", "100", "--json", json_fields)
         return [PullRequest(pull["number"], pull["state"], pull["headRefOid"], pull["mergedAt"])
                 for pull in json.loads(listing)]
 
-    def gh(self, *arguments: str) -> str:
-        return gh_cli.read(*arguments, cwd=self.directory)
+    def _gh(self, *arguments: str) -> str:
+        return gh_cli.read(*arguments, cwd=self._directory)

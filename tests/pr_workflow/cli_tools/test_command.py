@@ -21,7 +21,7 @@ def test_a_failing_command_reports_its_trimmed_error_text() -> None:
 def test_the_summary_names_the_requested_number_of_arguments() -> None:
     with pytest.raises(CommandFailed) as failure:
         run_command(sys.executable, ("-c", "import sys; sys.exit(1)"), summary_words=1)
-    assert failure.value.summary == f"{sys.executable} -c"
+    assert str(failure.value).startswith(f"{sys.executable} -c failed:")
 
 
 def test_a_missing_executable_is_reported_as_a_failure() -> None:

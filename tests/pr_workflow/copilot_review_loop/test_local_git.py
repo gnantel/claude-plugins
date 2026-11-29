@@ -91,7 +91,7 @@ def test_a_rebase_stopped_on_a_conflict_is_not_an_emptied_commit(repository) -> 
     repository.git("checkout", "-q", "-")
     repository.commit("Feature change", **{"a.py": "feature"})
     local_git.succeeds("rebase", "other")
-    assert local_git.is_rebasing()
+    assert (repository.path / repository.git("rev-parse", "--git-path", "rebase-merge")).exists()
     assert not local_git.stopped_on_emptied_commit()
 
 
