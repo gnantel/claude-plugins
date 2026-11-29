@@ -7,7 +7,6 @@ from pathlib import Path
 class CommandFailed(Exception):
     def __init__(self, summary: str, stderr: str) -> None:
         super().__init__(f"{summary} failed: {stderr}")
-        self.summary = summary
         self.stderr = stderr
 
 

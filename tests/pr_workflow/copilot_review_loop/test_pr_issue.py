@@ -1,8 +1,13 @@
 """Tests for finding the leaf issue a pull request implements, with GitHub and the issues helper replaced by stand-ins."""
 
+import json
+import subprocess
+
 import pytest
 
 import pr_issue
+from cli_tools import gh
+from cli_tools.command import CommandFailed
 
 PULL = {"repo": "owner/repo", "number": 13, "head_ref": "7-loop-scope", "base": "main"}
 LEAF = {"number": 7, "title": "Leaf", "is_leaf": True, "body": "## Scope\n\nThe loop.",
@@ -16,12 +21,22 @@ def reference(number: int, repository: str = "owner/repo") -> dict:
 
 @pytest.fixture
 def github_with(monkeypatch: pytest.MonkeyPatch):
-    def stand_in(references=(), base="main", head_ref="7-loop-scope", default="main", issue=LEAF, readable=True):
+    def stand_in(references=(), base="main", head_ref="7-loop-scope", default="main", issue=LEAF, readable=True,
+                 helper_error=""):
         current = {"closingIssuesReferences": list(references), "baseRefName": base, "headRefName": head_ref}
-        unreadable_pull_error = "Couldn't read PR #13's issue: not found"
-        monkeypatch.setattr(pr_issue, "current_pull", lambda pull: current if readable else unreadable_pull_error)
-        monkeypatch.setattr(pr_issue, "default_branch", lambda repo: default)
-        monkeypatch.setattr(pr_issue, "run_helper", lambda *arguments: issue)
+
+        def read_json(*arguments: str, **options):
+            if arguments[:2] == ("repo", "view"):
+                return {"defaultBranchRef": {"name": default}} if default else None
+            if not readable:
+                raise CommandFailed("gh pr view", "not found")
+            return current
+
+        def run_issues_helper(command, **options) -> subprocess.CompletedProcess:
+            return subprocess.CompletedProcess(command, 1 if helper_error else 0, json.dumps(issue), helper_error)
+
+        monkeypatch.setattr(gh, "read_json", read_json)
+        monkeypatch.setattr(subprocess, "run", run_issues_helper)
     return stand_in
 
 
@@ -72,7 +87,7 @@ def test_an_unreadable_default_branch_is_an_error(github_with) -> None:
 
 
 def test_a_helper_failure_is_passed_on_as_an_error(github_with) -> None:
-    github_with(references=[reference(7)], issue={"error": "Couldn't read the PR's issue: gh failed"})
+    github_with(references=[reference(7)], helper_error="gh failed")
     assert pr_issue.pr_issue(PULL) == {"error": "Couldn't read the PR's issue: gh failed"}
 
 

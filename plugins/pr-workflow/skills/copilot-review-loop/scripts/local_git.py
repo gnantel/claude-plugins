@@ -37,23 +37,27 @@ def is_inside_worktree(path: Path) -> bool:
     return Path(git("rev-parse", "--show-toplevel")) in path.resolve().parents
 
 
-def is_rebasing() -> bool:
+def stopped_on_emptied_commit() -> bool:
+    index_tree = git("write-tree", allow_failure=True)
+    return _is_rebasing() and bool(index_tree) and index_tree == git("rev-parse", "HEAD~1^{tree}", allow_failure=True)
+
+
+def _is_rebasing() -> bool:
     return any(Path(git("rev-parse", "--git-path", name)).exists() for name in ("rebase-merge", "rebase-apply"))
 
 
-def stopped_on_emptied_commit() -> bool:
-    index_tree = git("write-tree", allow_failure=True)
-    return is_rebasing() and bool(index_tree) and index_tree == git("rev-parse", "HEAD~1^{tree}", allow_failure=True)
-
-
 def changed_paths() -> list[str]:
-    modified = raw_git("diff", "-z", "--no-renames", "--name-only", "HEAD")
-    untracked = raw_git("ls-files", "-z", "--others", "--exclude-standard")
+    modified = _raw_git("diff", "-z", "--no-renames", "--name-only", "HEAD")
+    untracked = _raw_git("ls-files", "-z", "--others", "--exclude-standard")
     return [path for path in (modified + untracked).split("\0") if path]
 
 
+def _raw_git(*arguments: str, allow_failure: bool = False, environment: dict | None = None) -> str:
+    return git_cli.run(*arguments, env=environment, allow_failure=allow_failure)
+
+
 def message_of(commit: str) -> str:
-    return raw_git("log", "-1", "--format=%B", commit).rstrip("\n")
+    return _raw_git("log", "-1", "--format=%B", commit).rstrip("\n")
 
 
 def subject_of(commit: str) -> str:
@@ -63,7 +67,7 @@ def subject_of(commit: str) -> str:
 def with_default_co_authors(message: str, co_authors: list[str]) -> str:
     if co_author_trailers(message):
         return message
-    return with_trailers(message, co_authors)
+    return _with_trailers(message, co_authors)
 
 
 def co_author_trailers(message: str) -> list[str]:
@@ -71,7 +75,7 @@ def co_author_trailers(message: str) -> list[str]:
     return [line for line in parsed.splitlines() if line.lower().startswith("co-authored-by:")]
 
 
-def with_trailers(message: str, trailers: list[str]) -> str:
+def _with_trailers(message: str, trailers: list[str]) -> str:
     arguments = [argument for trailer in trailers for argument in ("--trailer", trailer)]
     return git_cli.run("interpret-trailers", "--if-exists", "addIfDifferent", *arguments,
                        stdin=message + "\n").rstrip("\n")
@@ -79,10 +83,6 @@ def with_trailers(message: str, trailers: list[str]) -> str:
 
 def git(*arguments: str, allow_failure: bool = False) -> str:
     return git_cli.read(*arguments, allow_failure=allow_failure)
-
-
-def raw_git(*arguments: str, allow_failure: bool = False, environment: dict | None = None) -> str:
-    return git_cli.run(*arguments, env=environment, allow_failure=allow_failure)
 
 
 def succeeds(*arguments: str, environment: dict | None = None) -> bool:

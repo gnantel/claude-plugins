@@ -48,17 +48,17 @@ def github_with(monkeypatch: pytest.MonkeyPatch):
     ([], [], [{"user": {"type": "User"}}], True),
 ], ids=["loop reply", "approval", "changes requested", "dismissed approval", "written review",
         "bot review", "thread started by a person", "copilot thread", "conversation comment"])
-def test_human_review_detection(github_with, reviews, threads, conversation, expected) -> None:
-    github_with(reviews, threads, conversation)
-    assert review_state.human_reviewed("owner/repo", 1) is expected
+def test_human_review_detection(branch_with, reviews, threads, conversation, expected) -> None:
+    branch_with(reviews=reviews, threads=threads, conversation=conversation)
+    assert review_state.commit_mode(PULL) == ("new-commit" if expected else "rewrite")
 
 
 @pytest.fixture
-def branch_with(monkeypatch: pytest.MonkeyPatch):
-    def stand_in(merge_commits: bool = False, human: bool = False) -> None:
+def branch_with(monkeypatch: pytest.MonkeyPatch, github_with):
+    def stand_in(merge_commits: bool = False, reviews=(), threads=(), conversation=()) -> None:
         monkeypatch.setattr(local_git, "branch_base", lambda base: "base")
         monkeypatch.setattr(local_git, "has_merge_commits", lambda base: merge_commits)
-        monkeypatch.setattr(review_state, "human_reviewed", lambda repo, number: human)
+        github_with(reviews, threads, conversation)
     return stand_in
 
 
@@ -68,7 +68,7 @@ def test_bot_reviews_only_allow_rewriting(branch_with) -> None:
 
 
 def test_a_human_review_means_new_commits(branch_with) -> None:
-    branch_with(human=True)
+    branch_with(reviews=[review(PERSON, state="APPROVED")])
     assert review_state.commit_mode(PULL) == "new-commit"
 
 

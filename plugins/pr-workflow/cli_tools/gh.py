@@ -5,12 +5,12 @@ from pathlib import Path
 
 from cli_tools.command import CommandFailed, run_command
 
-SUMMARY_WORDS = 2
+_SUMMARY_WORDS = 2
 
 
 def run(*arguments: str, cwd: Path | str | None = None, allow_failure: bool = False) -> str:
     try:
-        return run_command("gh", arguments, summary_words=SUMMARY_WORDS, cwd=cwd)
+        return run_command("gh", arguments, summary_words=_SUMMARY_WORDS, cwd=cwd)
     except CommandFailed:
         if allow_failure:
             return ""

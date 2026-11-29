@@ -25,10 +25,11 @@ def test_review_threads_follow_every_page(monkeypatch: pytest.MonkeyPatch) -> No
 
 def test_a_long_thread_has_all_its_comments(monkeypatch: pytest.MonkeyPatch) -> None:
     later_pages = {"c1": comment_page(["second"], next_cursor="c2"), "c2": comment_page(["third"])}
-    monkeypatch.setattr(gh, "graphql",
-                        lambda query, **variables: {"node": {"comments": later_pages[variables["after"]]}})
-    thread = {"id": "T", "comments": comment_page(["first"], next_cursor="c1")}
-    assert [comment["body"] for comment in github.with_all_comments(thread)["comments"]["nodes"]] == [
+    first_page = thread_page([{"id": "T", "comments": comment_page(["first"], next_cursor="c1")}])
+    monkeypatch.setattr(gh, "graphql", lambda query, **variables: (
+        {"node": {"comments": later_pages[variables["after"]]}} if "thread" in variables else first_page))
+    [thread] = github.review_threads("owner/repo", 1)
+    assert [comment["body"] for comment in thread["comments"]["nodes"]] == [
         "first", "second", "third"]
 
 
