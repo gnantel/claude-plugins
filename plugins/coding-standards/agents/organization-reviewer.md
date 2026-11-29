@@ -55,6 +55,14 @@ Run git commands from the repository root as plain `git ...` commands, with no
      tests are not users.
    - A feature's pieces (its config, settings, tests) split across the tree
      when the framework doesn't force it.
+
+   A folder inside a feature that holds one coherent part of it is a
+   sub-concept, which G10 allows, even when its name is a role (such as
+   `rendering/`). Holding only one module, being named for a role or an
+   output, and having an `__init__.py`, `mod.rs` or `index.ts` that
+   re-exports nothing are not problems. Don't suggest flattening, renaming or
+   removing such a folder for these reasons, not even as a minor or optional
+   point. The code inside it is still checked against every item above.
 5. Pre-existing layer-based layout is not this change's fault. Only flag it
    when the change extends it (adds to a layer directory). Then propose
    where the new code should go instead, and mention the wider refactor
