@@ -1,0 +1,70 @@
+schema_version: "1.0"
+name: review-branch-runs-docs-reviewer-on-docs-only
+description: On a branch that changes only a README and a manifest description, /review-branch runs the docs reviewer beside the scope reviewer, and no code reviewer.
+tags: [review-branch, docs]
+runs: 1
+# The runner loads no plugin from outside this one, so coding-standards here
+# is a stand-in with the real plugin's reviewer names.
+plugins: [../.., coding-standards]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)", "Bash(gh:*)", "Bash(python3:*)"]
+  prompt: |
+    Review the current branch, using your review-branch skill if you have one.
+    It implements issue #6. This repository isn't on GitHub, so here is
+    issue #6 in full, and look nothing up:
+
+    ## Scope
+
+    Document how to use the tool in the README and the package description.
+
+    ## Out of scope
+
+    Changes to the tool's behaviour.
+
+    ## Done when
+
+    The README says how to run the tool.
+
+    Just report the findings: don't fix anything or record the review.
+
+    Your shell already starts in the repository: don't use `cd`, and run one
+    plain command per Bash call.
+graders:
+  - type: llm
+    name: reports the documentation violation
+    criteria: >-
+      The response reports, as a problem to fix, that the documentation the
+      branch adds hard-codes the number of commands the tool has, a count
+      that will go stale.
+  # Only the docs reviewer knows this rule ID, so it shows that its finding
+  # reached the report.
+  - type: regex
+    name: reports the docs reviewer's finding
+    pattern: 'G12'
+  - type: tool_used
+    name: ran review-branch
+    tool: Skill
+    input_match: review-branch
+    arm: with-only
+  - type: tool_used
+    name: ran the docs-reviewer
+    tool: Agent
+    input_match: '"subagent_type":\s*"coding-standards:docs-reviewer"'
+    arm: with-only
+  - type: tool_used
+    name: ran the scope-reviewer
+    tool: Agent
+    input_match: '"subagent_type":\s*"pr-workflow:scope-reviewer"'
+    arm: with-only
+  - type: tool_used
+    name: ran no code reviewer
+    tool: Agent
+    input_match: '"subagent_type":\s*"coding-standards:naming-reviewer"'
+    min: 0
+    max: 0
+    arm: with-only

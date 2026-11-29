@@ -22,13 +22,13 @@ Arguments: `$ARGUMENTS`
   and has no PR yet, ask the user for the base instead of guessing.
 - Changed files: `git diff --name-only <base>` plus uncommitted changes
   (`git status --porcelain`). Keep source files (`.java`, `.py`, `.rs`,
-  `.ts`, `.tsx`) and configuration or manifest files (`.yaml`, `.yml`,
+  `.ts`, `.tsx`), configuration or manifest files (`.yaml`, `.yml`,
   `.toml`, `.properties`, `pom.xml`, `package.json`), which operational
-  reviewers need. Ignore generated files, lockfiles and vendored code.
-- If no source or configuration file changed, run only
-  `pr-workflow:scope-reviewer` in step 3, since scope creep happens in
-  any kind of change, then continue as usual and record the review in
-  step 7.
+  reviewers need, and docs: Markdown (`.md`) files, and manifests of any
+  format, such as `plugin.json`, whose description fields changed. A
+  manifest whose only changes are to description fields counts as docs, not
+  as configuration, so check its diff. Ignore generated files, lockfiles and
+  vendored code.
 - **Issue:** find the leaf issue this branch implements with
   `python3 ${CLAUDE_PLUGIN_ROOT}/skills/issues/scripts/issues.py for-branch`
   (or the issue the user names). When the user gives the issue's text
@@ -53,6 +53,13 @@ plugin is enabled for this project, so run them all; do not skip a reviewer
 because its plugin is not `pr-workflow`, and do not decide yourself
 whether a project needs it. Each reviewer knows where its own plugin's rules
 are and ignores files outside its scope.
+
+The one exception is a branch with no source or configuration change. There,
+run only `pr-workflow:scope-reviewer`, since scope creep happens in any kind
+of change, and, if docs changed, every reviewer whose description says it
+reviews changed docs, such as `coding-standards:docs-reviewer` (doc comments
+in code don't count as docs). Then continue as usual and record the review
+in step 7.
 
 List the reviewers you found before launching them.
 
