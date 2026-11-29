@@ -3,5 +3,6 @@ testpaths = ["tests"]
 pythonpath = ["plugins/pr-workflow",
     "plugins/pr-workflow/skills/copilot-review-loop/scripts",
     "plugins/pr-workflow/skills/issues/scripts",
-    "plugins/pr-workflow/skills/cleanup/scripts"]
+    "plugins/pr-workflow/skills/cleanup/scripts",
+    "plugins/coding-standards/clone_detection"]
 addopts = "-p no:cacheprovider"
