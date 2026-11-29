@@ -88,9 +88,18 @@ its brief is the strongest lever for getting it to follow the rules.
    `pr-workflow:submit-pr`, record the review only with `review-branch` step
    7, never merge, ask only for the user's decisions) live in
    `brief-template.md` next to this file.
-   Edit the template to change them for every brief. If the issue isn't on
-   GitHub, fill in `{number}`, `{title}` and `{repository}` in the template
-   by hand.
+   Edit the template to change them for every brief.
+
+   If the issue isn't on GitHub, fill in the template by hand: `{number}`,
+   `{title}` and `{repository}`, with `GitHub issue` in the first line
+   becoming `issue`. The child can't look the issue up, so end the brief
+   with a `THE ISSUE` section holding its full text and any comments you
+   were given. The read-the-issue rule is never dropped: it becomes this
+   line, as written, even when there are no comments.
+
+   `- Read issue #{number} in full under THE ISSUE below, including any comments there: they hold scope decisions. It isn't on GitHub: use that text as the issue, also in review-branch, and look nothing up.`
+
+   Keep every other fixed rule as it is.
 2. Replace each `<<FILL: ...>>` line, or delete it when it doesn't apply:
    the files or area, how to verify Done when for this issue, sibling
    sessions and the files to stay out of, whether to skip version bumps
