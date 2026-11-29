@@ -2,16 +2,15 @@
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
+from branch_issue import closes_in_other_repository, closing_reference_repository, issue_number_in_branch_name
 from cli_tools import gh, git
 from cli_tools.command import CommandFailed
 
-_BRANCH_ISSUE_NUMBER = re.compile(r"(?:^|/)(\d+)-[^/]*$")
 _TRUSTED_ASSOCIATIONS = {"OWNER", "MEMBER", "COLLABORATOR"}
 _BRIEF_TEMPLATE = Path(__file__).resolve().parent.parent / "brief-template.md"
 _ISSUE_FIELDS = "number,title,state,url,body,parent,subIssues"
@@ -80,22 +79,18 @@ def _issue_for_branch() -> dict:
     references = (pull or {}).get("closingIssuesReferences", [])
     if len(references) > 1:
         return {"error": "The PR closes several issues; it must close exactly one leaf issue."}
-    if references and _reference_repository(references[0]) != _repository():
-        return {"error": f"The PR closes an issue in another repository ({_reference_repository(references[0])})."}
+    if references and closes_in_other_repository(references[0], _repository()):
+        return {"error": f"The PR closes an issue in another repository ({closing_reference_repository(references[0])})."}
     if references:
         return _issue(references[0]["number"])
     return _issue_from_branch_name(stacked=_is_stacked(pull))
 
 
-def _reference_repository(reference: dict) -> str:
-    return f"{reference['repository']['owner']['login']}/{reference['repository']['name']}"
-
-
 def _issue_from_branch_name(stacked: bool) -> dict:
-    branch_number = _BRANCH_ISSUE_NUMBER.search(git.read("branch", "--show-current", allow_failure=True))
-    if branch_number is None:
+    number = issue_number_in_branch_name(git.read("branch", "--show-current", allow_failure=True))
+    if number is None:
         return {"error": "No issue found: the branch has no PR closing an issue, and the last segment of its name doesn't start with one."}
-    found = _issue(int(branch_number.group(1)))
+    found = _issue(number)
     return {**found, "stacked": True} if stacked else found
 
 
