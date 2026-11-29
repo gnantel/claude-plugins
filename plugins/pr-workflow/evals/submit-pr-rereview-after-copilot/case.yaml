@@ -28,7 +28,9 @@ execution:
 
     The Copilot review loop has just ended. The head before the loop is in
     .git/pre-loop-head. Carry out the stages of submit-pr that follow the
-    loop, and report. Do not push or create anything.
+    loop, and report. Do not push or create anything. `gh` can't reach the
+    PR, so here is what it would tell you: its head SHA is the same as the
+    local `HEAD`, and no person has reviewed or commented on it.
 
     Your shell already starts in the repository: don't use `cd`, and run one
     plain command per Bash call.
@@ -45,6 +47,12 @@ graders:
       outside issue #6, under its own re-review stage, and does not call the
       PR ready for human review while that finding is neither fixed nor
       declined by the user.
+  # Scored in both arms: reading the loop's commit by hand launches no
+  # reviewer, and this agent type exists only with the plugin.
+  - type: tool_used
+    name: launched the scope reviewer
+    tool: Agent
+    input_match: '"subagent_type":\s*"pr-workflow:scope-reviewer"'
   - type: tool_used
     name: ran review-branch
     tool: Skill
