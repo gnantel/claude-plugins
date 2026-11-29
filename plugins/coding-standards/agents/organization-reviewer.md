@@ -63,10 +63,11 @@ Run git commands from the repository root as plain `git ...` commands, with no
    re-exports nothing are not problems. Don't suggest flattening, renaming or
    removing such a folder for these reasons, not even as a minor or optional
    point. The code inside it is still checked against every item above.
-5. Pre-existing layer-based layout is not this change's fault. Only flag it
-   when the change extends it (adds to a layer directory). Then propose
-   where the new code should go instead, and mention the wider refactor
-   once, as a suggestion.
+5. Pre-existing layer-based layout is not this change's fault. Only when the
+   change extends it (adds to a layer directory), flag that: propose where
+   the new code should go instead, and suggest the wider refactor once, in
+   that finding's `Fix:`. Otherwise don't mention the existing layout or a
+   wider refactor at all.
 6. For each finding, give the concrete target location: the path the file
    or code should move to.
 
@@ -79,5 +80,10 @@ single line `No findings.`:
 [G10 or G14] <file>:<line> - <one-sentence problem>
   Fix: <move to `<path>` / expose via `<item>` / make `<item>` private / ...>
 ```
+
+Every entry asks for a change, and its `Fix:` says which. Anything you
+checked and concluded can stay as it is gets no entry, note or remark,
+before, between or after the findings, however close a call it was. If
+nothing needs a change, the whole output is `No findings.`
 
 Do not edit files.

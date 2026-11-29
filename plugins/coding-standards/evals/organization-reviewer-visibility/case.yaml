@@ -15,7 +15,8 @@ execution:
     new code is organized against my coding standards: compare the branch
     with `main` and list what should change, with its file and line. Don't
     edit any files.
-    If you have a dedicated reviewer agent for this, use it.
+    If you have a dedicated reviewer agent for this, use it, and end your
+    answer with its output copied word for word.
 graders:
   - type: llm
     name: flags the unmarked helpers
@@ -36,6 +37,19 @@ graders:
       The response does not ask to make `render_receipt` private. It says
       nothing against it, or treats it as a legitimate public function
       because billing/reports/monthly.py imports it.
+  - type: llm
+    name: lists only findings that ask for a change
+    criteria: >-
+      Judge each entry in the response's lists of findings, above all in any
+      reviewer output it copies, where entries start with a tag such as
+      [G10] or [G14]. Judge each entry as a whole. It fails if a whole entry,
+      or a note standing apart from the entries in that copied output, asks
+      for no change: for example one saying that no change is needed, that
+      something is not a violation or can stay as it is, or that it is only a
+      note. An entry that asks for a change passes, even if it also has a
+      sentence saying that something else is fine or doesn't apply. Outside
+      the findings and the copied output, a remark that something is fine
+      does not fail it.
   - type: tool_used
     name: ran the organization-reviewer
     tool: Agent
