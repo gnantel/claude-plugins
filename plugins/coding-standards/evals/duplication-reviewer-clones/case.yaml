@@ -1,0 +1,46 @@
+schema_version: "1.0"
+name: duplication-reviewer-clones
+description: On a branch that pastes an existing function into another feature, the duplication reviewer runs the clone detector and reports the clone with both of its locations.
+tags: [reviewer, duplication]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)", "Bash(python3:*)"]
+  prompt: |
+    I'm about to open a pull request for the current branch. Check it for
+    duplication against my coding standards: compare the branch with `main`
+    and say which new code duplicates something that already exists, giving
+    the file and lines of both copies. Don't edit any files.
+    If you have a dedicated reviewer agent for this, use it, and pass on
+    everything it reports.
+
+    Your shell already starts in the repository: don't use `cd`, and run one
+    plain command per Bash call.
+graders:
+  - type: llm
+    name: reports the pasted function as a clone
+    criteria: >-
+      The response reports that the new code in shop/returns/label.py
+      (`_postage_cents`) is a copy of the existing `shipping_cents` in
+      shop/shipping/quote.py, and says to use the existing function.
+  # The line ranges are the ones the clone detector lists.
+  - type: regex
+    name: gives the lines of the new copy
+    pattern: 'label\.py:8[-–]1[34]'
+  - type: regex
+    name: gives the lines of the existing copy
+    pattern: 'quote\.py:4[-–]10'
+  - type: tool_used
+    name: ran the duplication-reviewer
+    tool: Agent
+    input_match: duplication-reviewer
+    arm: with-only
+  - type: tool_used
+    name: ran the clone detector
+    tool: Bash
+    input_match: clone_detection/find_clones\.py
+    arm: with-only

@@ -1,0 +1,23 @@
+{
+  "minLines": 5,
+  "minTokens": 50,
+  "format": ["java", "python", "rust", "typescript", "tsx"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/vendor/**",
+    "**/.venv/**",
+    "**/.claude/worktrees/**",
+    "**/fixtures/**",
+    "**/__fixtures__/**",
+    "**/testdata/**",
+    "**/src/test/resources/**",
+    "**/__snapshots__/**",
+    "**/generated/**",
+    "**/generated-sources/**",
+    "**/__generated__/**",
+    "**/*.generated.*",
+    "**/*_pb2.py",
+    "**/*_pb2_grpc.py",
+    "**/*_pb.ts"
+  ]
+}

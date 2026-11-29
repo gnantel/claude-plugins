@@ -99,6 +99,9 @@ Report in this shape:
 G2: 3 · G6: 5 · G9: 1
 ```
 
+A reviewer may add a line starting with `Note:`, such as a check it had to
+skip. Repeat each one after the summary: it isn't a finding.
+
 If there are no findings, say the branch is clean.
 
 ## 5. Fix
