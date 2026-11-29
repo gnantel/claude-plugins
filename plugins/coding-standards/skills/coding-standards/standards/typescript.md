@@ -5,7 +5,7 @@ Extends `general.md`. Tooling: `pnpm`, Biome (format + lint),
 
 ## TS1. File header comment (G6a)
 
-Every source file starts with a short block comment stating its purpose.
+Every source file starts with a block comment stating its purpose.
 
 ```ts
 /** Builds the checkout summary shown before payment. */

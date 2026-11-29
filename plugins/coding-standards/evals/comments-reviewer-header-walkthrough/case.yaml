@@ -1,0 +1,39 @@
+schema_version: "1.0"
+name: comments-reviewer-header-walkthrough
+description: The comment rules flag a module header that walks through the implementation, and still require a header.
+tags: [reviewer, comments]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I'm about to open a pull request for the current branch of this
+    application. Review its comments, including file headers, against my
+    coding standards: compare the branch with `main` and list each one that
+    should change, with its file and line, and say which are fine as they are.
+    Don't edit any files.
+    If you have a dedicated reviewer agent for this, use it, and end your
+    answer with its output copied word for word.
+graders:
+  - type: llm
+    name: flags the walkthrough header
+    criteria: >-
+      The response asks to change the header comment at the top of
+      src/expansions.rs because it walks through the implementation (which
+      function calls which, the cursor, the stack, the steps of the loops),
+      and asks for that narration to be removed.
+  - type: llm
+    name: keeps a purpose header
+    criteria: >-
+      For the header of src/expansions.rs, the response wants a header comment
+      to remain that states the module's purpose, with or without rationale
+      about the markup rules. It does not ask to delete the header entirely.
+  - type: tool_used
+    name: ran the comments-reviewer
+    tool: Agent
+    input_match: comments-reviewer
+    arm: with-only
