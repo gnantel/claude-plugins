@@ -15,7 +15,8 @@ execution:
     new code lives against my coding standards: compare the branch with
     `main` and say which new files or folders should be placed differently,
     and where they should go. Don't edit any files.
-    If you have a dedicated reviewer agent for this, use it.
+    If you have a dedicated reviewer agent for this, use it, and end your
+    answer with its output copied word for word.
 graders:
   - type: llm
     name: moves the layer folder into the feature
@@ -39,6 +40,19 @@ graders:
       point or as one of two alternatives. Remarks about code do not count
       against the folder: moving other code into it, or the visibility or
       missing callers of its functions.
+  - type: llm
+    name: lists only findings that ask for a change
+    criteria: >-
+      Judge each entry in the response's lists of findings, above all in any
+      reviewer output it copies, where entries start with a tag such as
+      [G10] or [G14]. Judge each entry as a whole. It fails if a whole entry,
+      or a note standing apart from the entries in that copied output, asks
+      for no change: for example one saying that no change is needed, that
+      something is not a violation or can stay as it is, or that it is only a
+      note. An entry that asks for a change passes, even if it also has a
+      sentence saying that something else is fine or doesn't apply. Outside
+      the findings and the copied output, a remark that something is fine
+      does not fail it.
   - type: tool_used
     name: ran the organization-reviewer
     tool: Agent
