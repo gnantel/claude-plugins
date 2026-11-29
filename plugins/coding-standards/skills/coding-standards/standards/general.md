@@ -115,10 +115,19 @@ if canAccess(user, report):
 
 ### G6a. File header comment (required)
 
-Every source file starts with a short comment stating its purpose: what this
-file/module/class is for, in one to three sentences. The language files say
-where it goes. It describes the concept, not the implementation, and should
+Every source file starts with a comment stating its purpose: what this
+file/module/class is for, usually in one to three sentences. The language files
+say where it goes. It describes the concept, not the implementation, and should
 stay true as the code evolves.
+
+When a reader needs to know why the domain or an outside constraint makes the
+module behave as it does in order to change it safely, and the code can't say
+so, that rationale belongs in the header too. Keep it concise, but give it the
+paragraphs it needs: don't cut it down to a summary that no longer explains
+anything.
+
+A walkthrough of the implementation (its steps, functions and data structures)
+is not rationale: rationale stays true if the code is rewritten.
 
 ### G6b. API documentation for libraries only
 

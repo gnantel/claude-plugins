@@ -9,7 +9,8 @@ Load it before writing or changing Java, Python, Rust or TypeScript code.
   refactoring targets: split by concept.
 - Clear, domain-specific variable names. No `data`, `tmp`, `res`.
 - Comments almost never: make the code clearer instead. Every file starts
-  with a short purpose comment. API doc comments only in libraries.
+  with a purpose comment: short, plus any rationale needed to change it safely
+  that the code can't say. API doc comments only in libraries.
 - Extract hard-to-read or compound conditions into named predicates.
 - Organize code by feature, never by layer (no top-level `services/`,
   `controllers/`, `models/`, `utils/`). A feature keeps its own code,

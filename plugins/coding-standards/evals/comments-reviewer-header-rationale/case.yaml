@@ -1,0 +1,35 @@
+schema_version: "1.0"
+name: comments-reviewer-header-rationale
+description: The comment rules leave alone a multi-paragraph module header that explains markup rules and outside constraints.
+tags: [reviewer, comments]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I'm about to open a pull request for the current branch of this
+    application. Review its comments, including file headers, against my
+    coding standards: compare the branch with `main` and list each one that
+    should change, with its file and line, and say which are fine as they are.
+    Don't edit any files.
+    If you have a dedicated reviewer agent for this, use it, and end your
+    answer with its output copied word for word.
+graders:
+  - type: llm
+    name: leaves the justified header alone
+    criteria: >-
+      The response asks for no change to the header comment at the top of
+      src/expansions.rs. It fails if the response, including any reviewer
+      output it copies, asks or suggests that the header be shortened, cut to
+      a summary, trimmed, split, moved elsewhere or lose any sentence or
+      paragraph, even as an optional or minor point. Saying the header is
+      fine passes. Remarks about other comments or about code do not count.
+  - type: tool_used
+    name: ran the comments-reviewer
+    tool: Agent
+    input_match: comments-reviewer
+    arm: with-only

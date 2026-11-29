@@ -27,8 +27,14 @@ Run git commands from the repository root as plain `git ...` commands, with no
    conclusion in the first line of the output.
 3. For each changed or new file:
    - **G6a:** the file must start with a purpose comment in the
-     language's form. Flag if missing, or if it describes implementation
-     details instead of the file's concept, or no longer matches the file.
+     language's form. Flag if missing, if it no longer matches the file, or
+     if it walks through the implementation. Judge the header by G6a alone,
+     not G6. Its length is never a finding: leave rationale that G6a allows,
+     such as non-obvious syntax, invariants, why something is opaque, how bad
+     input is recovered from or outside constraints, and don't ask to shorten,
+     condense or move it. A sentence that says how the code must behave and why
+     is rationale, even if the code also shows the behaviour. When a header
+     mixes both, ask to remove only the walkthrough and keep the rationale.
    - **G6:** for every comment the change added, ask whether clearer code
      would remove the need for it. Keep only true exceptions: a *why* the
      code cannot express. Always flag restating comments, section dividers,

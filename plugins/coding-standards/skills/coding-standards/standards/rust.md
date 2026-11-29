@@ -6,7 +6,9 @@ Extends `general.md`. Tooling: `cargo`, `rustfmt`, `clippy`, `cargo test`
 ## RS1. `//!` file header (G6a)
 
 Every source file starts with an inner doc comment stating the module's
-purpose.
+purpose. Rationale that G6a allows, such as why a domain rule makes the module
+treat some input as opaque, goes in the same `//!` block; a walkthrough of its
+functions doesn't belong there.
 
 ```rust
 //! Resolves wiktionary page redirects into canonical entry titles.
