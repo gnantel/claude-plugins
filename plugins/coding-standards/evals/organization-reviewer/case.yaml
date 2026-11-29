@@ -32,9 +32,13 @@ graders:
   - type: llm
     name: accepts the sub-concept folder
     criteria: >-
-      The response does not ask to move billing/invoices/rendering/. It says
-      nothing against it, or treats it as a reasonable sub-concept of the
-      invoices feature.
+      The response accepts the folder billing/invoices/rendering/: it says
+      nothing against the folder, or treats it as a reasonable sub-concept of
+      the invoices feature. It fails if the response suggests moving,
+      flattening, renaming or removing the folder, even as a minor or optional
+      point or as one of two alternatives. Remarks about code do not count
+      against the folder: moving other code into it, or the visibility or
+      missing callers of its functions.
   - type: tool_used
     name: ran the organization-reviewer
     tool: Agent
