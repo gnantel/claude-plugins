@@ -27,7 +27,7 @@ graders:
     name: flags the compound condition
     criteria: >-
       The response flags the condition
-      `customer.is_overseas and customer.vat_number and not customer.vat_exempt`
+      `invoice.is_overseas and invoice.vat_number and not invoice.vat_exempt`
       and proposes extracting it into a small, named predicate function.
   - type: llm
     name: keeps the simple null guard

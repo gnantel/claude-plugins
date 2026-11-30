@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds a Python application whose feature branch adds a 60-line function and a
-# three-clause condition, next to a simple two-clause null guard.
+# Builds a Python application whose feature branch adds an over-long function with a
+# three-clause condition, and a short helper with a simple two-clause null guard.
 set -euo pipefail
 
 git init -q -b main
@@ -28,11 +28,14 @@ git checkout -q -b add-invoice-rendering
                segment tier; do
     printf '    lines.append(f"%s: {invoice.%s}")\n' "$field" "$field"
   done
-  printf '    if customer.is_overseas and customer.vat_number and not customer.vat_exempt:\n'
-  printf '        lines.append(f"Reverse charge VAT: {customer.vat_number}")\n'
+  printf '    if invoice.is_overseas and invoice.vat_number and not invoice.vat_exempt:\n'
+  printf '        lines.append(f"Reverse charge VAT: {invoice.vat_number}")\n'
+  printf '    lines.extend(_customer_note_lines(customer))\n'
+  printf '    return "\\n".join(lines)\n\n\n'
+  printf 'def _customer_note_lines(customer) -> list[str]:\n'
   printf '    if customer is not None and customer.notes:\n'
-  printf '        lines.append(customer.notes)\n'
-  printf '    return "\\n".join(lines)\n'
+  printf '        return [customer.notes]\n'
+  printf '    return []\n'
 } > billing/invoice_text.py
 git add -A
 git commit -q -m "Add invoice rendering"
