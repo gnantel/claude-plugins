@@ -12,6 +12,10 @@ Load it before writing or changing Java, Python, Rust or TypeScript code.
   with a purpose comment: short, plus any rationale needed to change it safely
   that the code can't say. API doc comments only in libraries.
 - Extract hard-to-read or compound conditions into named predicates.
+- Keep nesting shallow: at most two levels of nested blocks inside a
+  function, preferably one in a longer function. Flatten with guard clauses,
+  then extraction, then idioms. A third level is fine only when every fix
+  would make the code harder to follow.
 - Organize code by feature, never by layer (no top-level `services/`,
   `controllers/`, `models/`, `utils/`). A feature keeps its own code,
   config and tests together and exposes a small surface.

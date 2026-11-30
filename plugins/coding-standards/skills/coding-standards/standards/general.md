@@ -467,3 +467,46 @@ from shop.money import format_amount
 def _tally_statuses(orders):
     return Counter(order.status for order in orders)
 ```
+
+## G16. Avoid deep nesting
+
+Keep nesting shallow inside a function: at most two levels of nested blocks,
+and in a longer function prefer one. The function body is level zero, and each
+`if`, loop, `try`, `with`, `match` or closure block adds one. An `else`,
+`else if`, `catch` or `match` arm stays at the level of its statement.
+
+Fix it with, in order of preference:
+1. guard clauses and early returns or `continue`;
+2. extracting the inner block into a well-named function (G1);
+3. the language's idioms that flatten code, such as comprehensions, iterator
+   chains or `?`.
+
+**Why:** each level is one more condition the reader has to keep in mind to
+understand the innermost line.
+
+**Exception:** some loops, especially complex ones, can't be flattened without
+hiding what they do. A third level is acceptable when every fix would make the
+code harder to follow.
+
+Bad (three levels):
+
+```python
+def send_reminders(accounts):
+    for account in accounts:
+        if account.is_active:
+            for invoice in account.overdue_invoices:
+                send_reminder(account.email, invoice)
+```
+
+Good:
+
+```python
+def send_reminders(accounts):
+    for account in accounts:
+        if account.is_active:
+            _remind_of_overdue_invoices(account)
+
+def _remind_of_overdue_invoices(account):
+    for invoice in account.overdue_invoices:
+        send_reminder(account.email, invoice)
+```

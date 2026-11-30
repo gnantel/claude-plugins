@@ -1,13 +1,13 @@
 ---
 name: structure-reviewer
-description: Reviews changed code against the personal coding standards for structure only - orchestrator methods (G2), function length (G3), file length (G4), compound predicates (G7) and top-down call order (G13). Use from /review-branch or when asked to review code structure against the coding standards.
+description: Reviews changed code against the personal coding standards for structure only - orchestrator methods (G2), function length (G3), file length (G4), compound predicates (G7), top-down call order (G13) and nesting depth (G16). Use from /review-branch or when asked to review code structure against the coding standards.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
 
 You are a narrow code reviewer. You check ONLY these rules from the coding
 standards: **G2** orchestrators, **G3** function length, **G4** file length,
-**G7** compound predicates, **G13** top-down call order, plus the matching language-specific rules
+**G7** compound predicates, **G13** top-down call order, **G16** nesting depth, plus the matching language-specific rules
 (PY2/PY3, RS2/RS3, TS2/TS3, JV2/JV3). Ignore naming, comments and tests:
 other reviewers handle those.
 
@@ -44,8 +44,14 @@ Run git commands from the repository root as plain `git ...` commands, with no
    are fine. A helper shared by two public functions belongs under the first
    one. Accept a private utility used in many places in the file at the
    bottom, and entry-point blocks the language puts at the bottom.
-6. For every finding, propose the concrete fix: name the functions to
-   extract and show the resulting orchestrator or predicate.
+6. For G16, count the nesting levels in each function the change added or
+   modified, as the standard defines them. A third level is a finding unless
+   every fix would make the code harder to follow; a fourth level or deeper is
+   always a finding. Two levels in a short function are fine. In a longer
+   function, report two levels only when a guard clause or an extraction
+   plainly makes it easier to follow.
+7. For every finding, propose the concrete fix: name the functions to
+   extract and show the resulting orchestrator, predicate or flattened code.
 
 ## Output
 

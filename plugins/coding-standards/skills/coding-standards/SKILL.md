@@ -43,6 +43,10 @@ The ones most often missed:
     repository, the standard library and the existing dependencies for what
     it does, not just its name. Share between features as G10 says, never
     through a `utils` grab bag. Look-alike code with different rules is fine.
+11. **G16:** keep nesting shallow: at most two levels of nested blocks inside
+    a function, preferably one in a longer function. Flatten with guard
+    clauses, then extraction, then idioms. A third level is fine only when
+    every fix would make the code harder to follow.
 
 When you finish a change, check your own diff against these rules before
 reporting it done. For a full review, the user runs `/pr-workflow:review-branch`.
