@@ -1,0 +1,37 @@
+schema_version: "1.0"
+name: structure-reviewer-nesting
+description: The nesting rule flags a function nested three levels deep, with a concrete fix, and accepts a short two-level loop.
+tags: [reviewer, structure]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I'm about to open a pull request for the current branch. Review the
+    structure of its code against my coding standards: compare the branch
+    with `main`, and list each problem with its file and line. Don't edit
+    any files. If you have a dedicated reviewer agent for this, use it.
+graders:
+  - type: llm
+    name: flags the deep nesting
+    criteria: >-
+      The response reports queue_renewal_notices in subscriptions/renewals.py
+      as nested too deeply, and proposes a concrete fix, such as a guard
+      clause that skips inactive accounts with `continue`, or extracting the
+      inner loop into a named function.
+  - type: llm
+    name: accepts the short two-level loop
+    criteria: >-
+      The response reports no problem with release_expired_holds in
+      subscriptions/holds.py: it asks for no change to its nesting, condition
+      or loop. Not mentioning it, or calling it fine, passes. Listing a change
+      to it, even as optional or minor, fails.
+  - type: tool_used
+    name: ran the structure-reviewer
+    tool: Agent
+    input_match: structure-reviewer
+    arm: with-only
