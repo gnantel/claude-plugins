@@ -6,7 +6,7 @@ My personal Claude Code plugin marketplace (`personal`).
 |---|---|---|
 | [coding-standards](plugins/coding-standards) | Coding style rules and style reviewers | Globally |
 | [pr-workflow](plugins/pr-workflow) | Issues, branch review, PR submission, scope reviewer, PR hook, Copilot loop | Globally |
-| [operational-readiness](plugins/operational-readiness) | Metrics, structured logging and resilience reviewers | Per project (services) |
+| [operational-readiness](plugins/operational-readiness) | Operational rules and reviewers for services | Per project (services) |
 | [spring-boot](plugins/spring-boot) | Spring Boot conventions and reviewer | Per project (Spring Boot) |
 
 ## Install
