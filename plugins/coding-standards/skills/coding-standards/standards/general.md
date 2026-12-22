@@ -314,13 +314,25 @@ calls them, depth first.
 
 - Public functions appear in the order a caller uses them: the order of the
   entry-point dispatch, or the main flow, when there is one.
+- Read each entry point's body in source order. Each call is followed by that
+  helper's complete subtree (the helpers it calls, and theirs, recursively)
+  before the next call of the same body gets its helper. Siblings never
+  interleave: with `a(); b();`, everything under `a` precedes `b`.
+- Branches count as source order: the helpers of the first branch, with their
+  subtrees, come before those of the next branch, in the order the branches
+  are written.
 - A second public function goes after the first one's whole helper tree,
   never between the first one and its helpers. It is followed by those of its
   own helpers that are not already above it.
-- A helper called by several functions goes after its first caller, so a
-  helper two public functions share stays under the first one.
-- **Exception:** a private utility used in many places in the same file goes
-  at the bottom.
+- A helper called by several functions goes where its first caller, in this
+  depth-first reading, places it. Later callers add nothing.
+- Visibility does not change the order: `private`, package-private and
+  `static` helpers follow the same rule as any other helper.
+- **Exception:** a private utility goes at the bottom of the file. A
+  function is a utility only when it is a leaf (it calls nothing else in the
+  file) and at least three different functions in the file call it. A helper
+  with fewer callers, or one that calls other functions in the file, is a
+  shared helper and follows the rule above.
 - Constants, types, imports and fields stay where the language expects them,
   at the top. In Java that means fields and constructors first, then each
   public method followed by its private helpers, rather than all public
@@ -372,6 +384,41 @@ def render_summary(order):
     return _format_header(order) + _format_count(order)
 
 def _format_count(order): ...
+```
+
+Bad (branches out of written order: `parse` calls `_parse_header` in the
+first branch and `_parse_body` in the second, yet the second branch's whole
+subtree, `_parse_body` with `_parse_row`, comes first):
+
+```python
+def parse(text):
+    if text.startswith("#"):
+        return _parse_header(text)
+    return _parse_body(text)
+
+def _parse_body(text):
+    return [_parse_row(line) for line in text.splitlines()]
+
+def _parse_row(line): ...
+
+def _parse_header(text): ...
+```
+
+Good (the first branch's helper comes first; the second branch's helper
+follows with its nested helper directly under it):
+
+```python
+def parse(text):
+    if text.startswith("#"):
+        return _parse_header(text)
+    return _parse_body(text)
+
+def _parse_header(text): ...
+
+def _parse_body(text):
+    return [_parse_row(line) for line in text.splitlines()]
+
+def _parse_row(line): ...
 ```
 
 ## G14. Narrowest visibility by default

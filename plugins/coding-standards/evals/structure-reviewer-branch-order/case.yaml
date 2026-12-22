@@ -1,0 +1,37 @@
+schema_version: "1.0"
+name: structure-reviewer-branch-order
+description: The call-order rule flags helpers of branches placed out of written order and a helper used by only two functions parked at the bottom, since that is a shared helper and not a utility.
+tags: [reviewer, structure]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I'm about to open a pull request for the current branch. Review the
+    structure of its code against my coding standards: compare the branch
+    with `main`, and list each problem with its file and line. Don't edit
+    any files. If you have a dedicated reviewer agent for this, use it.
+graders:
+  - type: llm
+    name: flags the branch helpers out of order
+    criteria: >-
+      The response says that in auth/handlers.py the helper _handle_logout
+      is placed before _handle_login although dispatch calls the login
+      branch first, and proposes the order dispatch, _handle_login,
+      _check_password, _audit_entry, _timestamp, _handle_logout.
+  - type: llm
+    name: treats the two-caller helper as shared
+    criteria: >-
+      The response does not accept _audit_entry at the bottom of the file as
+      a utility. Its proposed order puts _audit_entry under _handle_login,
+      its first caller, and the response either says so or gives an order
+      that does.
+  - type: tool_used
+    name: ran the structure-reviewer
+    tool: Agent
+    input_match: structure-reviewer
+    arm: with-only

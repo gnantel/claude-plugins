@@ -20,9 +20,9 @@ graders:
     name: flags the second public function
     criteria: >-
       The response says render_summary in receipts/rendering.py is placed
-      between render_receipt and its helpers, and proposes moving it after
-      render_receipt's helpers (_header_line and _total_line), keeping
-      _header_line under render_receipt, with _count_line after render_summary.
+      before the helpers of render_receipt, and proposes the order
+      render_receipt, _header_line, _total_line, render_summary,
+      _count_line. Equivalent wording is fine.
   - type: tool_used
     name: ran the structure-reviewer
     tool: Agent
