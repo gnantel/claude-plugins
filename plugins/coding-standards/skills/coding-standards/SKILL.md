@@ -48,10 +48,10 @@ The ones most often missed:
     a function, preferably one in a longer function. Flatten with guard
     clauses, then extraction, then idioms. A third level is fine only when
     every fix would make the code harder to follow.
-12. **G17:** name predicates positively (`isSupported`, not `isNotSupported`)
-    and branch on the positive form. A single-word negative the
-    domain uses (`isEmpty`, `isUnavailable`) is fine. When both directions
-    are used, the negative form delegates to the positive one.
+12. **G17:** don't negate with `!` or `not`. Call a negatively named
+    predicate instead (`isUnsupported(x)`, not `!isSupported(x)`). The
+    operator belongs only inside a small named predicate whose whole body is
+    the negation.
 
 When you finish a change, check your own diff against these rules before
 reporting it done. For a full review, the user runs `/pr-workflow:review-branch`.

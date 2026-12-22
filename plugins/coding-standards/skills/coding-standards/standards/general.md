@@ -105,7 +105,7 @@ Never acceptable:
 Bad:
 ```
 // check if user can access the report
-if user.role == ADMIN or (user.team == report.team and not user.suspended):
+if user.role == ADMIN or (user.team == report.team and user.is_active):
 ```
 
 Good:
@@ -560,54 +560,39 @@ def _remind_of_overdue_invoices(account):
 
 ---
 
-## G17. Prefer positive predicate names
+## G17. Avoid negation operators in conditions
 
-Name a predicate for the condition the domain cares about, stated positively:
-`isSupported`, `hasValue`, `canValidate`. Avoid `isNotSupported`, `hasNoValue`
-and `cannotValidate` when a clear positive name expresses the rule. At the call
-site, test the positive predicate directly instead of negating a negative one:
-`if (isSupported(x))`, not `if (!isUnsupported(x))`. Negating a positive
-predicate where the negative case is what's needed (`if (!isSupported(x))`) is
-fine.
-
-The rule targets names built by prefixing a negation (`not`, `no`, `cannot`).
-A single word the domain itself uses for the negative (`isEmpty`, `isInvalid`,
-`isUnavailable`) is fine, with or without a positive twin. When both
-directions are genuinely used, the negative form delegates to the positive one,
-so a single implementation defines the invariant.
-
-**Why:** double negatives (`if not is_not_supported(x)`) make readers invert
-logic in their head, and two independent implementations of opposite
-conditions drift apart.
-
-**Exceptions:**
-- Don't force an awkward positive name that obscures the domain rule.
-- Negating a positive predicate locally is fine when only the positive one is
-  needed: `if not is_supported(x): return`. Don't add a negative alias for it.
+Don't negate with `!` or `not`. Negative logic is harder to read, and the
+operator is easy to miss. Say the negative in a name instead.
 
 Bad:
 
-```python
-def is_not_supported(feature):
-    return feature.name not in SUPPORTED_NAMES
-
-if not is_not_supported(feature):
-    enable(feature)
+```java
+if (!isSupported(feature)) {
+    reject(feature);
+}
 ```
 
 Good:
 
-```python
-def is_supported(feature):
-    return feature.name in SUPPORTED_NAMES
-
-if is_supported(feature):
-    enable(feature)
+```java
+if (isUnsupported(feature)) {
+    reject(feature);
+}
 ```
 
-Good, when both directions are used:
-
-```python
-def is_unsupported(feature):
-    return not is_supported(feature)
-```
+- **Call a negatively named predicate** when the negative case is needed:
+  `isNotSupported`, `isUnsupported`, `hasNoValue`, `isNotBlank`. These are
+  good names. Prefer one that already exists (such as Apache Commons
+  `isNotBlank`) over writing one.
+- **Put the operator only in a small named predicate whose whole body is
+  the negation,** of your own positive predicate or of a library call:
+  `return !isSupported(feature);`,
+  `return !SUPPORTED_FEATURES.contains(feature);`.
+  Everywhere else, call that predicate. When your own positive twin exists,
+  the negative one delegates to it, so one implementation defines the rule.
+- **Never negate a negative:** `!isNotSupported(x)` is `isSupported(x)`.
+- **Swap the branches** of an `if`/`else` whose condition is negated.
+- **Exceptions,** where the language has no cleaner form:
+  `!(object instanceof Type)`, and comparisons such as `num != 0`,
+  `is not None` and `not in`. Negation should still be rare.

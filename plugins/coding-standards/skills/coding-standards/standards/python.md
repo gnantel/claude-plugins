@@ -23,16 +23,19 @@ Extract to small functions or properties named as questions.
 
 ```python
 # Bad
-if order.status == Status.OPEN and order.due_date < today and not order.on_hold:
+if order.status == Status.OPEN and order.due_date < today and order.hold is None:
     escalate(order)
 
 # Good
 def is_overdue(order: Order, today: date) -> bool:
-    return order.status == Status.OPEN and order.due_date < today and not order.on_hold
+    return order.status == Status.OPEN and order.due_date < today and order.hold is None
 
 if is_overdue(order, today):
     escalate(order)
 ```
+
+`if not items:` is accepted under G17: Python has no cleaner built-in test
+for an empty collection.
 
 Same for comprehension filters: `[o for o in orders if is_overdue(o, today)]`.
 
