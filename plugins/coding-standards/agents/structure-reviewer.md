@@ -31,19 +31,35 @@ Run git commands from the repository root as plain `git ...` commands, with no
    guard such as a null check plus one property is fine.
 5. For G13, check every function the change added, moved or modified (a
    changed caller can put unchanged helpers out of call order) and the
-   helpers it calls. Judge each helper's placement against its first caller, so a
-   helper shared by several callers is fine after the first one. Flag a helper
-   placed before or far from its first caller; when the helper is unchanged,
-   report the finding on the changed caller. Also check the order of the
-   public functions: they follow the order a caller uses them (entry-point
-   dispatch or main flow), and a public function belongs after the previous
-   public function's whole helper tree. Flag a public function placed between
-   another public function and that function's helpers, and one pushed below
-   helpers that belong to no preceding public function's tree and that it
-   doesn't need. Helpers of the preceding public functions' trees above it
-   are fine. A helper shared by two public functions belongs under the first
-   one. Accept a private utility used in many places in the file at the
-   bottom, and entry-point blocks the language puts at the bottom.
+   helpers it calls. Apply this procedure, whatever the visibility
+   (private, package-private, `static`, `_`-prefixed or not):
+   a. Build the expected order for each entry point: walk its body in source
+      order, branches in the order they are written. On each call to a
+      function in the same file that is not yet placed, place it, then
+      recursively place its own callees, before moving to the next call.
+   b. Compare it with the actual order in the file. Flag the first place
+      where they differ: a helper before its first caller; a caller's
+      first newly placed helper not directly after the caller; a later
+      newly placed helper not directly after the complete subtree of the
+      newly placed helper before it in the same body (siblings
+      interleaved, or a nested helper separated from its caller by a
+      sibling); or a later branch's helper before an earlier one's. Apply
+      the adjacency checks only to helpers step (a) newly places: a callee
+      already placed under an earlier caller is skipped.
+      When the helper is unchanged, report the finding on the changed caller.
+   c. A helper shared by several callers belongs where its first caller in
+      this reading places it; later callers are fine wherever they are.
+   d. Public functions follow the order a caller uses them (entry-point
+      dispatch or main flow). A public function belongs after the previous
+      public function's whole helper tree; flag one placed between another
+      public function and that function's helpers, or pushed below helpers
+      it doesn't need. Helpers of earlier public functions' trees above it
+      are fine.
+   e. Accept at the bottom only a private utility as the standard defines
+      it: a leaf (calls nothing else in the file) called by at least three
+      different functions. A helper with fewer callers, or one that calls
+      other functions in the file, is a shared helper: it belongs under its
+      first caller. Accept entry-point blocks the language puts at the bottom.
 6. For G16, count the nesting levels in each function the change added or
    modified, as the standard defines them. A third level is a finding unless
    every fix would make the code harder to follow; a fourth level or deeper is

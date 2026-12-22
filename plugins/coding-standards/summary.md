@@ -28,9 +28,11 @@ Load it before writing or changing Java, Python, Rust or TypeScript code.
   versions (a minimum requirement is fine) or counts of things that grow.
 - Order code top-down in call order: public functions in the order a
   caller uses them, each followed by the private helpers it calls that
-  aren't already above it, depth first (the second public function goes
-  after the first one's whole helper tree); a private utility used all
-  over the file goes at the bottom.
+  aren't already above it, depth first: each helper's whole subtree
+  precedes the next sibling, branches in written order, any visibility
+  (the second public function goes after the first one's whole helper
+  tree); a private leaf utility called by three or more functions goes at the
+  bottom.
 - Write idiomatic code for each language (its standard library and
   established idioms); when unsure, work out the idiomatic way first. These
   explicit rules win where an idiom conflicts with them.
