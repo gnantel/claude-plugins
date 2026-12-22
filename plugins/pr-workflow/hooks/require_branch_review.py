@@ -3,6 +3,7 @@
 It is a guard rail against forgetting the review, not a security boundary: contrived commands are out of scope."""
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -23,6 +24,7 @@ _ESCAPED_CHARACTER = r"\\."
 _COMMENT = r"(?<![^\s;&|(])#[^\n]*"
 _LITERALS = re.compile("|".join([_HEREDOC, _COMMENT, _SINGLE_QUOTED, _DOUBLE_QUOTED, _ESCAPED_CHARACTER]), re.DOTALL | re.MULTILINE)
 _SUBSTITUTION = re.compile(r"(?<!\\)\$\(([^)]*)\)|`([^`]*)`")
+_LEADING_CD = re.compile(r"""\s*cd\s+(?:"(?P<double>[^"]*)"|'(?P<single>[^']*)'|(?P<bare>[^\s;&|"'$`()]+))\s*(?:&&|;)""")
 _BLOCKED_EXIT_CODE = 2
 
 _BLOCK_MESSAGE = """\
@@ -35,7 +37,7 @@ records the reviewed commit, which unblocks PR creation."""
 
 def main() -> None:
     event = json.load(sys.stdin)
-    if _is_pr_creation(event) and not _is_reviewed(event.get("cwd", ".")):
+    if _is_pr_creation(event) and not _is_reviewed(_effective_working_directory(event)):
         _block()
 
 
@@ -77,6 +79,23 @@ def _substitutions_as_commands(text: str) -> str:
 def _is_mcp_pr_create(event: dict) -> bool:
     tool_name = event.get("tool_name", "")
     return tool_name.startswith("mcp__") and "create_pull_request" in tool_name
+
+
+def _effective_working_directory(event: dict) -> str:
+    session_directory = event.get("cwd", ".")
+    command = event.get("tool_input", {}).get("command", "")
+    target = _leading_cd_target(command)
+    if target is None:
+        return session_directory
+    target_directory = os.path.join(session_directory, os.path.expandvars(os.path.expanduser(target)))
+    return target_directory if os.path.isdir(target_directory) else session_directory
+
+
+def _leading_cd_target(command: str) -> str | None:
+    match = _LEADING_CD.match(_join_line_continuations(command))
+    if match is None:
+        return None
+    return match["double"] or match["single"] or match["bare"] or None
 
 
 def _is_reviewed(repo_dir: str) -> bool:

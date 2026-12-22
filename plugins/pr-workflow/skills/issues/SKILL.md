@@ -24,10 +24,17 @@ needs gh 2.104 or later for sub-issues):
 2. If it needs more than one PR, it is a parent: split it into sub-issues,
    one per PR, and work on a leaf. Only leaves get PRs. See "Sizing and
    splitting".
-3. Work in a git worktree of its own, on a branch named
-   `<issue-id>-<description>` (for example `6-issue-linked-prs`), cut from
-   the freshly fetched remote default branch: `git fetch origin`, then
-   `git worktree add -b <branch> <path> origin/<default>`. Right after the
+3. Work in a git worktree of its own at
+   `.claude/worktrees/<issue-id>-<description>` (Claude Code's own
+   convention), on a branch named `<issue-id>-<description>` (for example
+   `6-issue-linked-prs`), cut from the freshly fetched remote default
+   branch: `git fetch origin`, then
+   `git worktree add -b <branch> .claude/worktrees/<issue-id>-<description> origin/<default>`.
+   The session's folder must be that worktree: start a worktree session, or
+   enter the worktree with `EnterWorktree` from a session on the main
+   checkout. Don't create a worktree elsewhere and `cd` into it: the
+   branch-review hook, the review marker and the session folder must be the
+   same place. Right after the
    fetch, run `pr-workflow:cleanup` to remove local branches and worktrees
    whose PRs merged; it never touches the current worktree or its branch.
    Never cut from a
@@ -112,7 +119,8 @@ its brief is the strongest lever for getting it to follow the rules.
 
 Running several child sessions at once:
 
-- Each needs its own worktree. Starting them from a session opened on a
+- Each needs its own worktree under `.claude/worktrees/`, and its session
+  runs in that worktree. Starting them from a session opened on a
   folder that isn't a git repository (such as `~/work`) makes them share
   one checkout.
 - Group issues so that no two running sessions touch the same files, and
