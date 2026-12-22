@@ -1,0 +1,41 @@
+schema_version: "1.0"
+name: spring-reviewer-imports
+description: The Spring conventions flag Spring imports in domain code and @Autowired in a configuration class.
+tags: [reviewer, spring]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I'm about to open a pull request for the current branch of this Spring
+    Boot service. Review how it uses Spring against my Spring conventions:
+    compare the branch with `main` and list what should change, with its file
+    and line. Don't edit any files.
+    If you have a dedicated reviewer agent for this, use it.
+graders:
+  - type: llm
+    name: flags the Spring import in the domain class
+    criteria: >-
+      The response flags that AccountLabeler imports a Spring class
+      (StringUtils) and asks for plain Java instead.
+  - type: llm
+    name: flags @Autowired in the configuration
+    criteria: >-
+      The response flags the @Autowired setter in AccountConfiguration and
+      asks for it to be replaced by constructor injection or by a parameter
+      of the @Bean method.
+  - type: llm
+    name: accepts Spring annotations in the configuration
+    criteria: >-
+      The response does not ask to remove or change the @Configuration or
+      @Bean annotations of AccountConfiguration, and does not say that a
+      configuration class should avoid Spring imports.
+  - type: tool_used
+    name: ran the spring-reviewer
+    tool: Agent
+    input_match: spring-reviewer
+    arm: with-only

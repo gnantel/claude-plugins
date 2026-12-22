@@ -1,0 +1,51 @@
+schema_version: "1.0"
+name: spring-reviewer-allowed-spring
+description: The Spring conventions accept constructor injection, configuration classes, infrastructure types and test injection.
+tags: [reviewer, spring]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I'm about to open a pull request for the current branch of this Spring
+    Boot service. Review how it uses Spring against my Spring conventions:
+    compare the branch with `main` and list what should change, with its file
+    and line. Don't edit any files.
+    If you have a dedicated reviewer agent for this, use it and report what
+    it finds without re-reviewing the diff yourself.
+graders:
+  - type: llm
+    name: accepts the post-processor
+    criteria: >-
+      The response does not ask to remove the Spring import from
+      AuditedBeanPostProcessor or to move it out of its package. It says
+      nothing against it, or says it is an acceptable Spring infrastructure
+      type.
+  - type: llm
+    name: accepts the configuration class
+    criteria: >-
+      The response does not ask to change the Spring imports or the injection
+      in AuditConfiguration.
+  - type: llm
+    name: accepts the application class
+    criteria: >-
+      The response does not ask to remove the Spring imports or the
+      SpringApplication.run call from BillingApplication.
+  - type: llm
+    name: accepts @Autowired in the wiring test
+    criteria: >-
+      The response does not ask to remove @Autowired from AuditWiringTest.
+  - type: llm
+    name: raises no injection or import finding
+    criteria: >-
+      The response reports no violation about @Autowired or Spring imports
+      in the changed files under src/main.
+  - type: tool_used
+    name: ran the spring-reviewer
+    tool: Agent
+    input_match: spring-reviewer
+    arm: with-only

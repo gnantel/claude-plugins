@@ -1,11 +1,11 @@
 ---
 name: spring-boot
-description: The user's Spring Boot conventions - one Configuration class per feature package wiring plain bean classes with @Bean methods, Settings records with a .defaults.yaml beside them loaded by @YamlPropertySource, constructor injection only, package-private by default. Use before writing or changing Spring Boot code, and when reviewing it.
+description: The user's Spring Boot conventions - one Configuration class per feature package wiring plain bean classes with @Bean methods, Settings records with a .defaults.yaml beside them loaded by @YamlPropertySource, constructor injection only, no Spring imports in domain code, package-private by default. Use before writing or changing Spring Boot code, and when reviewing it.
 ---
 
 # Spring Boot Conventions
 
-The rules are in `standards/general.md` next to this file (rule IDs SB1–SB6).
+The rules are in `standards/general.md` next to this file (rule IDs SB1–SB7).
 They extend the coding-standards Java rules and G10 (organize by feature).
 
 The ones most often missed:
@@ -17,6 +17,11 @@ The ones most often missed:
    `<concept>.defaults.yaml` beside them in `src/main/java`, loaded with
    `@YamlPropertySource`. No `@Value`. Document the properties in the
    record's class-level Javadoc, not `@param`.
-3. **SB5:** constructor injection only. `@Autowired` only in configuration
-   wiring tests, never in `src/main` or plain unit tests.
+3. **SB5:** constructor injection only. `@Autowired` is a violation in
+   `src/main` and in plain unit tests, and is allowed in test code that
+   starts a Spring context, such as a `@SpringBootTest` wiring test.
+   **SB7:** domain and feature classes import nothing from
+   `org.springframework`; Spring imports belong in `@Configuration`
+   classes, the `@SpringBootApplication` class, `*Settings` records, controllers, tests and deliberate
+   infrastructure types such as post-processors.
 4. **SB6:** package-private unless another feature needs it.
