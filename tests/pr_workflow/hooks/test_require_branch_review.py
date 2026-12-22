@@ -1,6 +1,7 @@
 """Tests for the PreToolUse hook that blocks pull request creation until the current commit has passed the branch review."""
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -149,3 +150,50 @@ def test_each_worktree_needs_its_own_review(repository: Path, tmp_path_factory: 
     git(repository, "worktree", "add", "-q", "-b", "other", str(other_worktree))
     record_review(repository)
     assert create_pr(other_worktree) == BLOCKED
+
+
+@pytest.fixture
+def issue_worktree(repository: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
+    path = tmp_path_factory.mktemp("worktrees") / "issue"
+    git(repository, "worktree", "add", "-q", "-b", "issue", str(path))
+    return path
+
+
+@pytest.mark.parametrize("separator", ["&&", ";"])
+def test_cd_into_a_reviewed_worktree_allows_pr_creation_from_the_main_checkout(repository: Path, issue_worktree: Path, separator: str) -> None:
+    record_review(issue_worktree)
+    assert run_hook("Bash", {"command": f"cd {issue_worktree} {separator} gh pr create --title T"}, repository) == ALLOWED
+
+
+def test_cd_into_a_quoted_reviewed_worktree_allows_pr_creation(repository: Path, issue_worktree: Path) -> None:
+    record_review(issue_worktree)
+    assert run_hook("Bash", {"command": f"cd '{issue_worktree}' && gh pr create --title T"}, repository) == ALLOWED
+
+
+def test_cd_into_an_unreviewed_worktree_blocks_pr_creation_even_if_the_main_checkout_is_reviewed(repository: Path, issue_worktree: Path) -> None:
+    record_review(repository)
+    assert run_hook("Bash", {"command": f"cd {issue_worktree} && gh pr create --title T"}, repository) == BLOCKED
+
+
+def test_relative_cd_is_resolved_against_the_session_folder(repository: Path, issue_worktree: Path) -> None:
+    record_review(issue_worktree)
+    worktree_relative_to_repository = os.path.relpath(issue_worktree, repository)
+    assert run_hook("Bash", {"command": f"cd {worktree_relative_to_repository} && gh pr create --title T"}, repository) == ALLOWED
+
+
+def test_a_failed_cd_leaves_the_session_folder_in_charge(repository: Path) -> None:
+    assert run_hook("Bash", {"command": "cd missing-worktree; gh pr create --title T"}, repository) == BLOCKED
+
+
+def test_environment_variables_in_the_cd_target_are_expanded(repository: Path, issue_worktree: Path) -> None:
+    record_review(issue_worktree)
+    command = 'cd "$WORKTREE" && gh pr create --title T'
+    event = json.dumps({"tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(repository)})
+    result = subprocess.run([sys.executable, "-B", str(HOOK)], input=event, capture_output=True, text=True,
+                            env={**os.environ, "WORKTREE": str(issue_worktree)})
+    assert result.returncode == ALLOWED
+
+
+def test_cd_split_from_pr_creation_by_a_line_continuation_still_applies(repository: Path, issue_worktree: Path) -> None:
+    record_review(issue_worktree)
+    assert run_hook("Bash", {"command": f"cd {issue_worktree} \\\n&& gh pr create --title T"}, repository) == ALLOWED
