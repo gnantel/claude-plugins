@@ -25,7 +25,7 @@ narrow style reviewers that join `/pr-workflow:review-branch`.
 | `comments-reviewer` | Comments, file headers and API docs |
 | `docs-reviewer` | Markdown docs and manifest and skill descriptions: clear, not exhaustive, nothing that goes stale |
 | `duplication-reviewer` | Logic that already exists in the repository, the standard library or a dependency |
-| `naming-reviewer` | Function names, extraction quality and variable names |
+| `naming-reviewer` | Function names, extraction quality, variable names and positive predicate names |
 | `organization-reviewer` | Feature-based organization and narrow visibility |
 | `structure-reviewer` | Orchestrators, function and file length, predicates, call order and nesting depth |
 | `test-separation-reviewer` | Separate tests and no test-only code in implementations |

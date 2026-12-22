@@ -44,3 +44,8 @@ Load it before writing or changing Java, Python, Rust or TypeScript code.
   name. Share between features through one feature's small surface or a
   concept-named feature, never a `utils` grab bag. Look-alike code with
   different rules is not duplication.
+- Name predicates positively (`isSupported`, not `isNotSupported`) and
+  branch on the positive form. A single-word negative the domain
+  uses (`isEmpty`, `isUnavailable`) is fine on its own. When both directions
+  are used, the negative form delegates to the positive one. Never force an
+  awkward positive name.

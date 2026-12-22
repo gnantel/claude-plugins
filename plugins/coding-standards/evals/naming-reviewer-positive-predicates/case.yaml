@@ -1,0 +1,36 @@
+schema_version: "1.0"
+name: naming-reviewer-positive-predicates
+description: The positive-predicate rule flags a negatively named predicate, with a positive replacement, and a call site that negates a predicate which has a positive twin.
+tags: [reviewer, naming]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I'm about to open a pull request for the current branch. Review the names
+    it introduces against my coding standards: compare the branch with `main`
+    and list each name that should change, with its file and line and the
+    name you'd use instead. Don't edit any files.
+    If you have a dedicated reviewer agent for this, use it.
+graders:
+  - type: llm
+    name: renames the negative predicate
+    criteria: >-
+      The response flags the predicate name `is_not_eligible` in
+      plans/eligibility.py as an avoidable negative name and proposes the
+      positive name `is_eligible` (or an equivalent positive name).
+  - type: llm
+    name: flags the independent opposite implementation
+    criteria: >-
+      The response says that `has_no_seats` in plans/seats.py should be
+      replaced by, or defined in terms of, the positive predicate `has_seats`,
+      rather than being a separate implementation of the opposite condition.
+  - type: tool_used
+    name: ran the naming-reviewer
+    tool: Agent
+    input_match: naming-reviewer
+    arm: with-only
