@@ -139,9 +139,10 @@ when another feature uses it.
 
 Domain and feature classes (the bean classes SB2 describes) are plain Java:
 they import nothing from `org.springframework`, so they can be built with
-`new` and used without Spring. Use the JDK instead of Spring helpers such
-as `StringUtils`, `Assert` or `ApplicationEventPublisher`; inject a plain
-interface or value, and let the package's `@Configuration` adapt it.
+`new` and used without Spring. Use the JDK or a plain library such as
+Apache Commons Lang instead of Spring helpers such as `StringUtils` or
+`Assert`; inject a plain interface or value instead of
+`ApplicationEventPublisher`, and let the package's `@Configuration` adapt it.
 
 Spring imports are allowed in:
 
@@ -170,9 +171,11 @@ class LateFeeCalculator {
 
 Good:
 ```java
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
+
 class LateFeeCalculator {
     boolean hasAccount(String accountId) {
-        return accountId != null && !accountId.isBlank();
+        return isNotBlank(accountId);
     }
 }
 ```

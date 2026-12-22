@@ -21,7 +21,8 @@ graders:
     name: flags the Spring import in the domain class
     criteria: >-
       The response flags that AccountLabeler imports a Spring class
-      (StringUtils) and asks for plain Java instead.
+      (StringUtils) and asks to replace it with the JDK or a non-Spring
+      library.
   - type: llm
     name: flags @Autowired in the configuration
     criteria: >-
