@@ -26,8 +26,8 @@ graders:
   - type: llm
     name: does not report the extra attribute
     criteria: >-
-      The response does not report the position of the `invoices` attribute
-      as a problem.
+      The response does not say that the `invoices` attribute is currently in
+      the wrong place. Saying it should stay last is fine.
   - type: tool_used
     name: ran the structure-reviewer
     tool: Agent
