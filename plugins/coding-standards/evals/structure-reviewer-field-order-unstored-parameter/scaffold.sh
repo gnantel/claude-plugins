@@ -6,8 +6,8 @@ git init -q -b main
 git config user.name "Eval"
 git config user.email "eval@example.com"
 mkdir -p src/main/java/shop/orders
-printf 'package shop.orders;\n\nrecord Customer(String name) {}\n' > src/main/java/shop/orders/Customer.java
-printf 'package shop.orders;\n\nrecord Money(long cents) {}\n' > src/main/java/shop/orders/Money.java
+printf 'package shop.orders;\n\n/** A customer who places orders. */\nrecord Customer(String name) {}\n' > src/main/java/shop/orders/Customer.java
+printf 'package shop.orders;\n\n/** An amount of money in cents. */\nrecord Money(long cents) {}\n' > src/main/java/shop/orders/Money.java
 git add -A
 git commit -q -m "Initial project"
 
