@@ -1,0 +1,55 @@
+schema_version: "1.0"
+name: organization-reviewer-static-methods-clean
+description: The static method rule accepts instance methods that are overridden, implement an interface, are meant to be overridden, are called by a framework, or belong to an injected service.
+tags: [reviewer, organization, static-methods]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I'm about to open a pull request for the current branch. Review how its
+    new code is organized against my coding standards: compare the branch
+    with `main` and list what should change, with its file and line. Don't
+    edit any files. If you have a dedicated reviewer agent for this, use it
+    and report what it finds without re-reviewing the diff yourself.
+graders:
+  - type: llm
+    name: does not flag the override
+    criteria: >-
+      The response does not say that `describe` in
+      src/main/java/shipping/ExpressShipment.java should be static.
+  - type: llm
+    name: does not flag the interface implementation
+    criteria: >-
+      The response does not say that `label` in
+      src/main/java/shipping/StandardShipment.java should be static.
+  - type: llm
+    name: does not flag the method meant to be overridden
+    criteria: >-
+      The response does not say that `surchargeCents` in
+      src/main/java/shipping/Shipment.java should be static.
+  - type: llm
+    name: does not flag the framework methods
+    criteria: >-
+      The response does not say that `clock` in
+      src/main/java/shipping/ShippingConfig.java or
+      `quote` in src/main/java/shipping/QuoteController.java should be static.
+  - type: llm
+    name: does not flag the injected service
+    criteria: >-
+      The response does not say that `formatCents` in
+      src/main/java/shipping/PriceFormatter.java should be static.
+  - type: llm
+    name: raises no static method finding
+    criteria: >-
+      The response reports no findings, or only findings that do not ask for
+      a method to be made static.
+  - type: tool_used
+    name: ran the organization-reviewer
+    tool: Agent
+    input_match: organization-reviewer
+    arm: with-only

@@ -660,3 +660,62 @@ class Invoice {
 
 **Why:** one order lets the reader check a constructor against its fields at
 a glance, and a missing or duplicated assignment stands out.
+
+---
+
+## G19. Prefer static methods without instance state
+
+A method that uses no instance state and calls no instance method is static,
+private helpers included.
+
+Bad (`roundedCents` uses no field, yet looks as if it depends on the invoice):
+
+```java
+class Invoice {
+    private final Money amount;
+
+    Invoice(Money amount) {
+        this.amount = amount;
+    }
+
+    Money total() {
+        return Money.ofCents(roundedCents(amount.cents()));
+    }
+
+    private long roundedCents(long cents) {
+        return (cents + 5) / 10 * 10;
+    }
+}
+```
+
+Good:
+
+```java
+class Invoice {
+    private final Money amount;
+
+    Invoice(Money amount) {
+        this.amount = amount;
+    }
+
+    Money total() {
+        return Money.ofCents(roundedCents(amount.cents()));
+    }
+
+    private static long roundedCents(long cents) {
+        return (cents + 5) / 10 * 10;
+    }
+}
+```
+
+- **Exempt: methods that are called through the instance.** An override or
+  interface implementation, a method meant to be overridden, and a method a
+  framework calls on an instance (a Spring `@Bean` method, a web handler, a
+  JUnit test).
+- **Exempt: public methods of an injected service.** Callers depend on the
+  instance, so that another implementation can take its place.
+- **Other languages:** Python and TypeScript often prefer a plain function
+  (see their language files). Rust is not covered.
+
+**Why:** a static method cannot read or change the object, so the reader
+needs to check less, and the method can be called without one.

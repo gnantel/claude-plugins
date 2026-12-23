@@ -59,3 +59,9 @@ Declare class fields set from constructor parameters first, in the order of the
 parameters, and assign them first in that order. Parameter properties
 (`constructor(private x: X)`) declare the field and the parameter together:
 nothing to check.
+
+## TS7. Methods without instance state (G19)
+
+A method that uses neither `this` nor `super` is a function in the same module when only
+that file needs it, otherwise `static`. Overrides and methods a framework
+calls on an instance are exempt.
