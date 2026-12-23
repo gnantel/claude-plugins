@@ -80,8 +80,9 @@ Run git commands from the repository root as plain `git ...` commands, with no
    set from stored parameters are not declared first, in parameter order; the
    constructor does not assign them first, in that order; or a parameter that
    is not stored comes before a stored one, unless it is required and the
-   stored one is optional. Fields and assignments with no
-   matching parameter may go anywhere after the stored ones. Report one
+   stored one is optional. Don't check the order of
+   fields and assignments with no matching parameter among themselves; they
+   only have to come after the stored ones. Report one
    finding per class, saying which of the three differ. The fix moves the
    fields or assignments, and for a parameter that is not stored, moves it
    last and updates the callers, except that a required parameter stays
