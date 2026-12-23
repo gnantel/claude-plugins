@@ -79,14 +79,15 @@ Run git commands from the repository root as plain `git ...` commands, with no
    field; ignore static fields and constants. Flag the class when: the fields
    set from stored parameters are not declared first, in parameter order; the
    constructor does not assign them first, in that order; or a parameter that
-   is not stored comes before a stored one. Fields and assignments with no
+   is not stored comes before a stored one, unless it is required and the
+   stored one is optional. Fields and assignments with no
    matching parameter may go anywhere after the stored ones. Report one
    finding per class, saying which of the three differ. The fix moves the
    fields or assignments, and for a parameter that is not stored, moves it
-   last and updates the callers. With several constructors, check the one
-   that assigns the fields, not the ones that delegate to it. Don't flag: an
-   assignment that needs an earlier one to run first, a Java record,
-   TypeScript parameter properties or a Python dataclass.
+   last and updates the callers, except that a required parameter stays
+   before optional ones. With several constructors, check the one
+   that assigns the fields, not the ones that delegate to it. Don't flag: a
+   Java record, TypeScript parameter properties or a Python dataclass.
 8. For G16, count the nesting levels in each function the change added or
    modified, as the standard defines them. A third level is a finding unless
    every fix would make the code harder to follow; a fourth level or deeper is

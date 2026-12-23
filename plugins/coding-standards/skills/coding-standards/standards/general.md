@@ -605,7 +605,8 @@ Fields set from constructor parameters come first, in the order of those
 parameters, and the constructor assigns them first, in that same order.
 Everything else (derived or internally created fields, their assignments, and
 parameters that are not stored) comes after. Static fields and constants are
-exempt.
+exempt; keep them together, usually at the top of the class, apart from the
+instance fields.
 
 Bad:
 
@@ -644,15 +645,15 @@ class Invoice {
 - **Stored parameters set the order.** Declare their fields and write their
   assignments in the order of the parameters. Fix a mismatch by moving the
   fields and assignments, not the parameters, which would break callers.
-- **Other fields and assignments come after,** in any order among
-  themselves.
+- **Other fields and assignments come after.** Fields assigned in the
+  constructor are declared in the order they are assigned, so a field that
+  needs another comes after it.
 - **A parameter that is not stored** (used only to build another member) goes
-  after every stored parameter. Apart from that it is ignored, as if it were
-  not there. Moving it changes the signature, so update the callers.
+  after every stored parameter, as far as the language allows: a required
+  parameter still comes before optional ones. Apart from that it is ignored, as
+  if it were not there. Moving it changes the signature, so update the callers.
 - **With several constructors,** check the one that assigns the fields, not
   the ones that delegate to it.
-- **An assignment that needs an earlier one to run first** may break the
-  order.
 - **Nothing to check** where the language declares fields and parameters
   together: Java records, TypeScript parameter properties, Python
   dataclasses.
