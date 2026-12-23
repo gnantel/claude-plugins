@@ -12,9 +12,9 @@ reviewer joins `/pr-workflow:review-branch` automatically.
 
 | Path | Purpose |
 |---|---|
-| `skills/spring-boot/standards/general.md` | The rules (SB1–SB6) |
+| `skills/spring-boot/standards/general.md` | The rules (SB1–SB7) |
 | `skills/spring-boot/SKILL.md` | Loads the rules before Claude writes Spring code |
-| `agents/spring-reviewer.md` | Configuration per package, Settings and YAML defaults, constructor injection, visibility |
+| `agents/spring-reviewer.md` | Configuration per package, Settings and YAML defaults, constructor injection, Spring import boundaries, visibility |
 
 The rules assume the `@YamlPropertySource` annotation from my Spring
 utilities, which loads a YAML file as a default property source.

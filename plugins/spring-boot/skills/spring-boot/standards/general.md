@@ -105,6 +105,9 @@ record LateFeeSettings(double rate, long cap) {
 - Dependencies are injected through the constructor, in `@Configuration`
   classes and bean classes alike. No `@Autowired` on fields or setters, and
   no `@Autowired` on constructors (a single constructor needs none).
+  Prefer constructor injection everywhere; `@Autowired` is never the
+  answer in production code, including `@Configuration` classes and
+  Spring infrastructure types (SB7).
 - Test classes are the only exception, and only those that start a Spring
   context:
   - **Unit tests** construct the class under test directly with `new`,
@@ -113,7 +116,17 @@ record LateFeeSettings(double rate, long cap) {
     (`@SpringJUnitConfig`, `@ContextConfiguration` or `@SpringBootTest`) to
     check its beans are wired correctly. They may use `@Autowired` fields,
     since JUnit creates the test instance.
-- `@Autowired` anywhere under `src/main` is a violation.
+- `@Autowired` anywhere under `src/main` is a violation. In test code under
+  `src/test` that starts a Spring context it is allowed, and a reviewer never
+  flags it:
+
+```java
+@SpringBootTest
+class InvoiceWiringTest {
+    @Autowired
+    InvoiceService invoiceService;
+}
+```
 
 ## SB6. Package-private by default
 
@@ -121,3 +134,48 @@ In line with G10's small feature surface: `@Configuration` classes, their
 constructors and `@Bean` methods, `*Settings` records and bean classes used
 only inside the feature are package-private. Make something `public` only
 when another feature uses it.
+
+## SB7. Spring imports stay in configuration and infrastructure
+
+Domain and feature classes (the bean classes SB2 describes) are plain Java:
+they import nothing from `org.springframework`, so they can be built with
+`new` and used without Spring. Use the JDK or a plain library such as
+Apache Commons Lang instead of Spring helpers such as `StringUtils` or
+`Assert`; inject a plain interface or value instead of
+`ApplicationEventPublisher`, and let the package's `@Configuration` adapt it.
+
+Spring imports are allowed in:
+
+- `@Configuration` classes, the `@SpringBootApplication` class (itself a
+  configuration) and `*Settings` records (SB1, SB3).
+- Web controllers (the SB2 exception).
+- Deliberate Spring infrastructure types: classes whose purpose is to plug
+  into Spring, such as `BeanPostProcessor`, `BeanFactoryPostProcessor`,
+  `ApplicationListener`, `HandlerInterceptor` and other framework adapters.
+  They implement or extend a Spring contract, are named for the role, and
+  stay package-private in their feature package. They are not a way to
+  give domain logic access to Spring: keep the logic in a plain class and
+  let the infrastructure type delegate to it.
+- Tests, which may use any Spring annotation (SB5 covers `@Autowired`).
+
+Bad:
+```java
+import org.springframework.util.StringUtils;
+
+class LateFeeCalculator {
+    boolean hasAccount(String accountId) {
+        return StringUtils.hasText(accountId);
+    }
+}
+```
+
+Good:
+```java
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
+
+class LateFeeCalculator {
+    boolean hasAccount(String accountId) {
+        return isNotBlank(accountId);
+    }
+}
+```
