@@ -26,7 +26,7 @@ narrow style reviewers that join `/pr-workflow:review-branch`.
 | `docs-reviewer` | Markdown docs and manifest and skill descriptions: clear, not exhaustive, nothing that goes stale |
 | `duplication-reviewer` | Logic that already exists in the repository, the standard library or a dependency |
 | `naming-reviewer` | Function names, extraction quality and variable names |
-| `organization-reviewer` | Feature-based organization and narrow visibility |
+| `organization-reviewer` | Feature-based organization, narrow visibility and static methods without instance state |
 | `structure-reviewer` | Orchestrators, function and file length, predicates, negation operators, call order, constructor field order and nesting depth |
 | `test-separation-reviewer` | Separate tests and no test-only code in implementations |
 

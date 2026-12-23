@@ -1,0 +1,38 @@
+schema_version: "1.0"
+name: organization-reviewer-static-methods-python
+description: The static method rule flags a Python method that uses neither self nor cls.
+tags: [reviewer, organization, static-methods]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I'm about to open a pull request for the current branch. Review how its
+    new code is organized against my coding standards: compare the branch
+    with `main` and list what should change, with its file and line. Don't
+    edit any files. If you have a dedicated reviewer agent for this, use it
+    and report what it finds without re-reviewing the diff yourself.
+graders:
+  - type: llm
+    name: flags the method without self
+    criteria: >-
+      The response flags `_round_cents` in billing/invoice.py as a method that
+      uses neither `self` nor `cls` and should be a module-level function or a
+      static method.
+  - type: llm
+    name: does not flag the method that uses self
+    criteria: >-
+      The response does not say that `total` in billing/invoice.py should be
+      static or a module-level function. It says nothing against it, or
+      treats it as a method that needs the instance. Changing how `total`
+      calls `_round_cents` as part of fixing `_round_cents` does not count as
+      a finding against `total`.
+  - type: tool_used
+    name: ran the organization-reviewer
+    tool: Agent
+    input_match: organization-reviewer
+    arm: with-only

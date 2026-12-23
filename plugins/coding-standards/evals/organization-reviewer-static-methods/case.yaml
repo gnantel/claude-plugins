@@ -1,0 +1,35 @@
+schema_version: "1.0"
+name: organization-reviewer-static-methods
+description: The static method rule flags a private helper that uses no instance state in a Java class that has state.
+tags: [reviewer, organization, static-methods]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I'm about to open a pull request for the current branch. Review how its
+    new code is organized against my coding standards: compare the branch
+    with `main` and list what should change, with its file and line. Don't
+    edit any files. If you have a dedicated reviewer agent for this, use it
+    and report what it finds without re-reviewing the diff yourself.
+graders:
+  - type: llm
+    name: flags the stateless helper
+    criteria: >-
+      The response flags `roundedCents` in src/main/java/billing/Invoice.java
+      as a method that uses no instance state and should be static.
+  - type: llm
+    name: does not flag the stateful method
+    criteria: >-
+      The response does not ask to make `total` in
+      src/main/java/billing/Invoice.java static. It says nothing against it,
+      or treats it as a method that needs the instance.
+  - type: tool_used
+    name: ran the organization-reviewer
+    tool: Agent
+    input_match: organization-reviewer
+    arm: with-only

@@ -71,3 +71,9 @@ comment (`dict[CustomerId, list[Invoice]]` says what `data` would not).
 In a plain class, assign `self.x = x` in `__init__` in the order of the
 parameters, before any other attribute. A dataclass declares its fields as the
 parameters: nothing to check.
+
+## PY8. Methods without instance state (G19)
+
+A method that uses none of `self`, `cls` and `super()` is a module-level function when
+nothing outside the class needs it there, otherwise a `@staticmethod`.
+Overrides and methods a framework calls on an instance are exempt.

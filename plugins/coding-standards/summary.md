@@ -52,3 +52,7 @@ Load it before writing or changing Java, Python, Rust or TypeScript code.
 - Fields set from constructor parameters come first, in parameter order, and
   are assigned first in that order; other fields and assignments, and
   parameters that are not stored, come after. Statics are exempt.
+- A method that uses no instance state and calls no instance method is
+  static, private helpers included. Exempt: overrides, interface
+  implementations, methods meant to be overridden, framework-called
+  methods, and public methods of an injected service.

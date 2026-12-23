@@ -56,6 +56,11 @@ The ones most often missed:
     parameter order, and the constructor assigns them first in that order.
     Other fields and assignments come after, and so do parameters that are
     not stored. Static fields and constants are exempt.
+14. **G19:** a method that uses no instance state and calls no instance
+    method is static, private helpers included. Exempt: overrides,
+    interface implementations, methods meant to be overridden, methods a
+    framework calls on an instance, and public methods of an injected
+    service.
 
 When you finish a change, check your own diff against these rules before
 reporting it done. For a full review, the user runs `/pr-workflow:review-branch`.
