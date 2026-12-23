@@ -33,7 +33,10 @@ Run git commands from the repository root as plain `git ...` commands, with no
    negates a predicate call or a boolean, such as `!isSupported(x)` or
    `not order.is_paid`. Fix by naming the negatively named predicate to call
    (`isUnsupported`, `isNotSupported`, or an existing one such as
-   `isNotBlank`). Also flag a double negative (`!isNotSupported(x)` becomes
+   `isNotBlank`). In Java, propose the Apache Commons check (a static import
+   of `CollectionUtils.isNotEmpty` or `StringUtils.isNotBlank`) before any
+   hand-written helper, whether or not the project already depends on it:
+   see `java.md` JV3a. Also flag a double negative (`!isNotSupported(x)` becomes
    `isSupported(x)`) and an `if`/`else` with a negated condition (swap the
    branches). Don't flag: `!(x instanceof T)`, `!=`/`!==`, `is not None`,
    `not in`, the operator in a small named predicate whose whole body is

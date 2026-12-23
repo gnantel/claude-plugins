@@ -21,11 +21,18 @@ git add -A
 git commit -q -m "Initial application"
 
 git checkout -q -b add-unsupported
-cat >> plans/features.py <<'PY'
+cat > plans/features.py <<'PY'
+"""Tells which features a plan supports."""
+
+SUPPORTED_FEATURES = {"export", "audit-log"}
 
 
 def is_unsupported(feature_name: str) -> bool:
     return not is_supported(feature_name)
+
+
+def is_supported(feature_name: str) -> bool:
+    return feature_name in SUPPORTED_FEATURES
 PY
 cat > plans/enable.py <<'PY'
 """Enables the features a plan supports."""

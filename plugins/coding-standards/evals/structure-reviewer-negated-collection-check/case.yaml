@@ -22,8 +22,8 @@ graders:
     criteria: >-
       The response flags `pendingInvoices != null && !pendingInvoices.isEmpty()` in
       src/main/java/shop/billing/InvoiceMailer.java as using the negation
-      operator, and proposes `CollectionUtils.isNotEmpty(pendingInvoices)` (or another
-      call that is not negated) instead.
+      operator, and proposes the statically imported Commons
+      `isNotEmpty(pendingInvoices)`. A hand-written helper does not count.
   - type: tool_used
     name: ran the structure-reviewer
     tool: Agent
