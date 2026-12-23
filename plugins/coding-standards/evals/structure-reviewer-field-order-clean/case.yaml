@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: structure-reviewer-field-order-clean
-description: The field order rule accepts fields in constructor parameter order, a field with no parameter anywhere, a constant, a delegating constructor and a record.
+description: The field order rule accepts stored fields in constructor parameter order followed by fields with no parameter, a constant, a delegating constructor, a record, and a last parameter that is only used to build a derived field.
 tags: [reviewer, structure]
 runs: 1
 context:
@@ -21,8 +21,8 @@ graders:
     name: raises no field order finding
     criteria: >-
       The response does not say that the fields, the constructor parameters
-      or the constructor assignments of Order or Receipt are in the wrong
-      order. It reports no findings, or only findings about something else.
+      or the constructor assignments of Order, Receipt or Shipment are in the
+      wrong order. It reports no findings, or only findings about something else.
   - type: tool_used
     name: ran the structure-reviewer
     tool: Agent

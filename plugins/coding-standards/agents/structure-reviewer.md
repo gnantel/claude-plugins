@@ -75,17 +75,18 @@ Run git commands from the repository root as plain `git ...` commands, with no
       other functions in the file, is a shared helper: it belongs under its
       first caller. Accept entry-point blocks the language puts at the bottom.
 7. For G18, check every class the change added or whose constructor or
-   fields it modified. Take the order of the constructor's parameters as the
-   reference, and keep only the instance fields that have a matching parameter
-   (ignore static fields, constants and fields with no parameter). Flag the
-   class when the declaration order of those fields differs from the parameter
-   order, or when the constructor assigns them in a different order. Report
-   one finding per class, saying whether the declarations, the assignments
-   or both differ. The fix moves
-   the fields or assignments, never the parameters. With several
-   constructors, check the one that assigns the fields, not the ones that
-   delegate to it. Don't flag: an assignment that needs an earlier one to run
-   first, a Java record, TypeScript parameter properties or a Python dataclass.
+   fields it modified. A stored parameter is one the constructor assigns to a
+   field; ignore static fields and constants. Flag the class when: the fields
+   set from stored parameters are not declared first, in parameter order; the
+   constructor does not assign them first, in that order; or a parameter that
+   is not stored comes before a stored one. Fields and assignments with no
+   matching parameter may go anywhere after the stored ones. Report one
+   finding per class, saying which of the three differ. The fix moves the
+   fields or assignments, and for a parameter that is not stored, moves it
+   last and updates the callers. With several constructors, check the one
+   that assigns the fields, not the ones that delegate to it. Don't flag: an
+   assignment that needs an earlier one to run first, a Java record,
+   TypeScript parameter properties or a Python dataclass.
 8. For G16, count the nesting levels in each function the change added or
    modified, as the standard defines them. A third level is a finding unless
    every fix would make the code harder to follow; a fourth level or deeper is

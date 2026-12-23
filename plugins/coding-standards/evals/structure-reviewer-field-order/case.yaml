@@ -29,6 +29,12 @@ graders:
       The response says the constructor of Order assigns its fields in a
       different order than its parameters (customer, amount, clock).
   - type: llm
+    name: flags the field with no parameter
+    criteria: >-
+      The response says the `notes` field of Order, which no constructor
+      parameter sets, should be declared after the fields set from the
+      constructor parameters.
+  - type: llm
     name: moves the fields and assignments
     criteria: >-
       The response proposes fixing the order by moving the fields and the

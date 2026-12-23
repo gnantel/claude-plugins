@@ -55,6 +55,7 @@ Extract to small `isX` / `hasX` / `canX` functions, including `.filter()` and
 
 ## TS6. Field order (G18)
 
-Declare class fields in the order of the constructor's parameters, and assign
-them in that order. Parameter properties (`constructor(private x: X)`) declare
-the field and the parameter together: nothing to check.
+Declare class fields set from constructor parameters first, in the order of the
+parameters, and assign them first in that order. Parameter properties
+(`constructor(private x: X)`) declare the field and the parameter together:
+nothing to check.

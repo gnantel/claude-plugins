@@ -21,14 +21,13 @@ graders:
     name: flags the assignment order
     criteria: >-
       The response says `Subscription.__init__` in billing/subscription.py
-      assigns `currency` before `plan` and `seats`, which differs from the
-      parameter order (plan, seats, currency), and proposes assigning them
-      in the parameter order.
+      assigns its attributes in a different order than its parameters
+      (plan, seats, currency).
   - type: llm
-    name: leaves the extra attribute alone
+    name: does not report the extra attribute
     criteria: >-
-      The response does not ask to move the `invoices` attribute, which has
-      no matching parameter.
+      The response does not report the position of the `invoices` attribute
+      as a problem.
   - type: tool_used
     name: ran the structure-reviewer
     tool: Agent

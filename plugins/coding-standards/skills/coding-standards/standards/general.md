@@ -601,14 +601,17 @@ if (isUnsupported(feature)) {
 
 ## G18. Keep fields, constructor parameters and assignments in one order
 
-Declare instance fields in the same order as the constructor's parameters,
-and assign them in that order in the constructor. Static fields and constants
-are exempt.
+Fields set from constructor parameters come first, in the order of those
+parameters, and the constructor assigns them first, in that same order.
+Everything else (derived or internally created fields, their assignments, and
+parameters that are not stored) comes after. Static fields and constants are
+exempt.
 
 Bad:
 
 ```java
 class Invoice {
+    private final List<String> notes = new ArrayList<>();
     private final Clock clock;
     private final Customer customer;
     private final Money amount;
@@ -628,6 +631,7 @@ class Invoice {
     private final Customer customer;
     private final Money amount;
     private final Clock clock;
+    private final List<String> notes = new ArrayList<>();
 
     Invoice(Customer customer, Money amount, Clock clock) {
         this.customer = customer;
@@ -637,12 +641,14 @@ class Invoice {
 }
 ```
 
-- **The parameter order is the reference.** Move the fields and the
-  assignments to match it; never reorder the parameters, which would break
-  callers.
-- **Compare only fields that have a matching parameter.** A field with no
-  parameter (derived or internally created state) can go anywhere, and is
-  never a finding.
+- **Stored parameters set the order.** Declare their fields and write their
+  assignments in the order of the parameters. Fix a mismatch by moving the
+  fields and assignments, not the parameters, which would break callers.
+- **Other fields and assignments come after,** in any order among
+  themselves.
+- **A parameter that is not stored** (used only to build another member) goes
+  after every stored parameter. Apart from that it is ignored, as if it were
+  not there. Moving it changes the signature, so update the callers.
 - **With several constructors,** check the one that assigns the fields, not
   the ones that delegate to it.
 - **An assignment that needs an earlier one to run first** may break the

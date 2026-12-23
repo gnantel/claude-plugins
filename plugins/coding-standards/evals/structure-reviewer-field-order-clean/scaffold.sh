@@ -25,9 +25,9 @@ public class Order {
     private static final int MAX_NOTES = 10;
 
     private final Customer customer;
-    private final List<String> notes = new ArrayList<>();
     private final Money amount;
     private final Clock clock;
+    private final List<String> notes = new ArrayList<>();
 
     public Order(Money amount, Customer customer) {
         this(customer, amount, Clock.systemUTC());
@@ -61,6 +61,37 @@ package shop.orders;
 
 /** What a customer paid for an order. */
 public record Receipt(Customer customer, Money amount) {}
+JAVA
+cat > src/main/java/shop/orders/Shipment.java <<'JAVA'
+package shop.orders;
+
+import java.time.Clock;
+
+/** A shipment of an order to a customer. */
+public class Shipment {
+
+    private final Customer customer;
+    private final Money amount;
+    private final long dispatchedAtMillis;
+
+    public Shipment(Customer customer, Money amount, Clock clock) {
+        this.customer = customer;
+        this.amount = amount;
+        this.dispatchedAtMillis = clock.millis();
+    }
+
+    public Customer customer() {
+        return customer;
+    }
+
+    public Money amount() {
+        return amount;
+    }
+
+    public long dispatchedAtMillis() {
+        return dispatchedAtMillis;
+    }
+}
 JAVA
 git add -A
 git commit -q -m "Add order"

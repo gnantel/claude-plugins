@@ -69,5 +69,5 @@ comment (`dict[CustomerId, list[Invoice]]` says what `data` would not).
 ## PY7. Attribute assignment order (G18)
 
 In a plain class, assign `self.x = x` in `__init__` in the order of the
-parameters. A dataclass declares its fields as the parameters: nothing to
-check.
+parameters, before any other attribute. A dataclass declares its fields as the
+parameters: nothing to check.
