@@ -1,7 +1,7 @@
 # Java Standards
 
-Extends `general.md`. Tooling: Maven, Spotless with palantir-java-format,
-Error Prone, JUnit 5.
+Extends `general.md`. Tooling: Maven, Spotless with Eclipse JDT,
+Error Prone, Checkstyle, JUnit 5.
 
 ## JV1. Class-level Javadoc as the file header (G6a)
 
