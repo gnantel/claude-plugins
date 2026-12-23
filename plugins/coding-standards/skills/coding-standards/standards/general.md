@@ -105,7 +105,7 @@ Never acceptable:
 Bad:
 ```
 // check if user can access the report
-if user.role == ADMIN or (user.team == report.team and not user.suspended):
+if user.role == ADMIN or (user.team == report.team and user.is_active):
 ```
 
 Good:
@@ -557,3 +557,42 @@ def _remind_of_overdue_invoices(account):
     for invoice in account.overdue_invoices:
         send_reminder(account.email, invoice)
 ```
+
+---
+
+## G17. Avoid negation operators in conditions
+
+Don't negate with `!` or `not`. Negative logic is harder to read, and the
+operator is easy to miss. Say the negative in a name instead.
+
+Bad:
+
+```java
+if (!isSupported(feature)) {
+    reject(feature);
+}
+```
+
+Good:
+
+```java
+if (isUnsupported(feature)) {
+    reject(feature);
+}
+```
+
+- **Call a negatively named predicate** when the negative case is needed:
+  `isNotSupported`, `isUnsupported`, `hasNoValue`, `isNotBlank`. These are
+  good names. Prefer one that already exists (such as Apache Commons
+  `isNotBlank`) over writing one.
+- **Put the operator only in a small named predicate whose whole body is
+  the negation,** of your own positive predicate or of a library call:
+  `return !isSupported(feature);`,
+  `return !SUPPORTED_FEATURES.contains(feature);`.
+  Everywhere else, call that predicate. When your own positive twin exists,
+  the negative one delegates to it, so one implementation defines the rule.
+- **Never negate a negative:** `!isNotSupported(x)` is `isSupported(x)`.
+- **Swap the branches** of an `if`/`else` whose condition is negated.
+- **Exceptions,** where the language has no cleaner form:
+  `!(object instanceof Type)`, and comparisons such as `num != 0`,
+  `is not None` and `not in`. Negation should still be rare.

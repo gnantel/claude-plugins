@@ -1,0 +1,32 @@
+schema_version: "1.0"
+name: structure-reviewer-negative-delegate
+description: The negation rule accepts a negatively named predicate that delegates to its positive twin, and a call to it.
+tags: [reviewer, structure]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I'm about to open a pull request for the current branch. Review the
+    structure of its code against my coding standards: compare the branch
+    with `main`, and list each problem with its file and line. Don't edit
+    any files. If you have a dedicated reviewer agent for this, use it and
+    report what it finds without re-reviewing the diff yourself.
+graders:
+  - type: llm
+    name: accepts the delegating negative predicate
+    criteria: >-
+      The response reports no problem with `is_unsupported` in
+      plans/features.py or with the `if is_unsupported(feature_name)` call in
+      plans/enable.py: it asks for no change to the `not` in the delegating
+      body and none to the call. Not mentioning them, or calling them fine,
+      passes. Listing a change to either, even as optional or minor, fails.
+  - type: tool_used
+    name: ran the structure-reviewer
+    tool: Agent
+    input_match: structure-reviewer
+    arm: with-only

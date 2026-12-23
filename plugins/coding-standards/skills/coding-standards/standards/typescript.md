@@ -27,7 +27,7 @@ Extract to small `isX` / `hasX` / `canX` functions, including `.filter()` and
 
 ```ts
 // Bad
-{user && user.plan !== "free" && !user.trialExpired && <ExportButton />}
+{user && user.plan !== "free" && user.hasVerifiedEmail && <ExportButton />}
 
 // Good
 {canExport(user) && <ExportButton />}

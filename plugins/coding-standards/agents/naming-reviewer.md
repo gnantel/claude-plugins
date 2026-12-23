@@ -30,6 +30,8 @@ Run git commands from the repository root as plain `git ...` commands, with no
    - Variable names like `data`, `res`, `tmp`, `obj`, `list2`, `val`, or
      unexplained abbreviations, outside tiny conventional scopes.
    - Names inconsistent with the domain terms already used in the codebase.
+   Negative predicate names (`isNotSupported`, `isUnsupported`, `hasNoValue`)
+   are good names: never flag one for being negative.
 4. Always propose the better name. A finding without a concrete name is not
    useful.
 

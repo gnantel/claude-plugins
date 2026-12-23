@@ -1,0 +1,43 @@
+schema_version: "1.0"
+name: structure-reviewer-negation-exceptions
+description: The negation rule accepts comparison forms and Python's emptiness test.
+tags: [reviewer, structure]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I'm about to open a pull request for the current branch. Review the
+    structure of its code against my coding standards: compare the branch
+    with `main`, and list each problem with its file and line. Don't edit
+    any files. If you have a dedicated reviewer agent for this, use it and
+    report what it finds without re-reviewing the diff yourself.
+graders:
+  - type: llm
+    name: accepts the comparison forms
+    criteria: >-
+      The response asks for no change to `is not None`, `not in` or `!=` in
+      plans/checks.py. Not mentioning them, or calling them fine, passes.
+      Listing a change to any of them, even as optional or minor, fails.
+  - type: llm
+    name: accepts the emptiness test
+    criteria: >-
+      The response asks for no change to `if not feature_names:` in
+      plans/checks.py. Not mentioning it, or calling it fine, passes. Listing
+      a change to it, even as optional or minor, fails.
+  - type: llm
+    name: accepts the negated library call
+    criteria: >-
+      The response asks for no change to `is_unreadable` in
+      plans/checks.py, whose whole body is `not os.access(...)`. Not
+      mentioning it, or calling it fine, passes. Listing a change to it, even
+      as optional or minor, fails.
+  - type: tool_used
+    name: ran the structure-reviewer
+    tool: Agent
+    input_match: structure-reviewer
+    arm: with-only

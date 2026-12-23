@@ -40,7 +40,7 @@ including multi-clause match guards and `filter` closures.
 
 ```rust
 // Bad
-if token.kind == Kind::Ident && !token.text.is_empty() && token.text.chars().all(char::is_alphanumeric) {
+if token.kind == Kind::Ident && token.text.len() > 1 && token.text.chars().all(char::is_alphanumeric) {
 
 // Good
 if is_plain_identifier(&token) {

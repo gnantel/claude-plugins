@@ -28,7 +28,7 @@ including stream `filter` lambdas.
 
 ```java
 // Bad
-if (invoice.getStatus() == Status.OPEN && invoice.getDueDate().isBefore(today) && !account.isExempt()) {
+if (invoice.getStatus() == Status.OPEN && invoice.getDueDate().isBefore(today) && account.isBillable()) {
 
 // Good
 if (isChargeable(invoice, account)) {
@@ -36,6 +36,24 @@ if (isChargeable(invoice, account)) {
 
 ```java
 invoices.stream().filter(this::isChargeable)
+```
+
+## JV3a. Negative checks (G17)
+
+For a negative check the JDK lacks, use Apache Commons through a static
+import: `CollectionUtils.isNotEmpty` for collections and
+`StringUtils.isNotBlank` for strings. Write your own negative predicate only
+when no library has one. The Commons checks are null-safe, so they also
+replace the null guard.
+
+```java
+// Bad
+if (items != null && !items.isEmpty()) {
+
+// Good
+import static org.apache.commons.collections4.CollectionUtils.isNotEmpty;
+
+if (isNotEmpty(items)) {
 ```
 
 ## JV4. Tests (G8, G9)

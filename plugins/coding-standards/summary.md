@@ -44,3 +44,8 @@ Load it before writing or changing Java, Python, Rust or TypeScript code.
   name. Share between features through one feature's small surface or a
   concept-named feature, never a `utils` grab bag. Look-alike code with
   different rules is not duplication.
+- Don't negate with `!` or `not`: call a negatively named predicate
+  (`isUnsupported(x)`, not `!isSupported(x)`). The operator belongs only
+  inside a small named predicate whose whole body is the negation. Fine
+  where the language has no cleaner form: `instanceof`, `!=`, `is not None`,
+  `not in`.
