@@ -596,3 +596,67 @@ if (isUnsupported(feature)) {
 - **Exceptions,** where the language has no cleaner form:
   `!(object instanceof Type)`, and comparisons such as `num != 0`,
   `is not None` and `not in`. Negation should still be rare.
+
+---
+
+## G18. Keep fields, constructor parameters and assignments in one order
+
+Fields set from constructor parameters come first, in the order of those
+parameters, and the constructor assigns them first, in that same order.
+Everything else (derived or internally created fields, their assignments, and
+parameters that are not stored) comes after. Static fields and constants are
+exempt; keep them together, usually at the top of the class, apart from the
+instance fields.
+
+Bad:
+
+```java
+class Invoice {
+    private final List<String> notes = new ArrayList<>();
+    private final Clock clock;
+    private final Customer customer;
+    private final Money amount;
+
+    Invoice(Customer customer, Money amount, Clock clock) {
+        this.amount = amount;
+        this.clock = clock;
+        this.customer = customer;
+    }
+}
+```
+
+Good:
+
+```java
+class Invoice {
+    private final Customer customer;
+    private final Money amount;
+    private final Clock clock;
+    private final List<String> notes = new ArrayList<>();
+
+    Invoice(Customer customer, Money amount, Clock clock) {
+        this.customer = customer;
+        this.amount = amount;
+        this.clock = clock;
+    }
+}
+```
+
+- **Stored parameters set the order.** Declare their fields and write their
+  assignments in the order of the parameters. Fix a mismatch by moving the
+  fields and assignments, not the parameters, which would break callers.
+- **Other fields and assignments come after.** Fields assigned in the
+  constructor are declared in the order they are assigned, so a field that
+  needs another comes after it.
+- **A parameter that is not stored** (used only to build another member) goes
+  after every stored parameter, as far as the language allows: a required
+  parameter still comes before optional ones. Apart from that it is ignored, as
+  if it were not there. Moving it changes the signature, so update the callers.
+- **With several constructors,** check the one that assigns the fields, not
+  the ones that delegate to it.
+- **Nothing to check** where the language declares fields and parameters
+  together: Java records, TypeScript parameter properties, Python
+  dataclasses.
+
+**Why:** one order lets the reader check a constructor against its fields at
+a glance, and a missing or duplicated assignment stands out.

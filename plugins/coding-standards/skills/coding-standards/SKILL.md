@@ -52,6 +52,10 @@ The ones most often missed:
     predicate instead (`isUnsupported(x)`, not `!isSupported(x)`). The
     operator belongs only inside a small named predicate whose whole body is
     the negation.
+13. **G18:** fields set from constructor parameters come first, in
+    parameter order, and the constructor assigns them first in that order.
+    Other fields and assignments come after, and so do parameters that are
+    not stored. Static fields and constants are exempt.
 
 When you finish a change, check your own diff against these rules before
 reporting it done. For a full review, the user runs `/pr-workflow:review-branch`.

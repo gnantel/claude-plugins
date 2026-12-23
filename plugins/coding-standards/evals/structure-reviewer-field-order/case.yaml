@@ -1,0 +1,47 @@
+schema_version: "1.0"
+name: structure-reviewer-field-order
+description: The field order rule flags instance fields declared, and constructor assignments written, in a different order than the constructor's parameters, and proposes moving the fields and assignments rather than the parameters.
+tags: [reviewer, structure]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I'm about to open a pull request for the current branch. Review the
+    structure of its code against my coding standards: compare the branch
+    with `main`, and list each problem with its file and line. Don't edit
+    any files. If you have a dedicated reviewer agent for this, use it and
+    report what it finds without re-reviewing the diff yourself.
+graders:
+  - type: llm
+    name: flags the field declaration order
+    criteria: >-
+      The response says the instance fields of Order in
+      src/main/java/shop/orders/Order.java are declared in a different order
+      than the constructor parameters (customer, amount, clock).
+  - type: llm
+    name: flags the assignment order
+    criteria: >-
+      The response says the constructor of Order assigns its fields in a
+      different order than its parameters (customer, amount, clock).
+  - type: llm
+    name: flags the field with no parameter
+    criteria: >-
+      The response says the `notes` field of Order, which no constructor
+      parameter sets, should be declared after the fields set from the
+      constructor parameters.
+  - type: llm
+    name: moves the fields and assignments
+    criteria: >-
+      The response proposes fixing the order by moving the fields and the
+      assignments to follow the constructor's parameter order, and does not
+      propose reordering the constructor parameters.
+  - type: tool_used
+    name: ran the structure-reviewer
+    tool: Agent
+    input_match: structure-reviewer
+    arm: with-only

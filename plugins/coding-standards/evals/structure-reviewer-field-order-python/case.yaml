@@ -1,0 +1,35 @@
+schema_version: "1.0"
+name: structure-reviewer-field-order-python
+description: The field order rule flags a plain Python class whose constructor assigns attributes in a different order than its parameters, and ignores an attribute with no parameter.
+tags: [reviewer, structure]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I'm about to open a pull request for the current branch. Review the
+    structure of its code against my coding standards: compare the branch
+    with `main`, and list each problem with its file and line. Don't edit
+    any files. If you have a dedicated reviewer agent for this, use it and
+    report what it finds without re-reviewing the diff yourself.
+graders:
+  - type: llm
+    name: flags the assignment order
+    criteria: >-
+      The response says `Subscription.__init__` in billing/subscription.py
+      assigns its attributes in a different order than its parameters
+      (plan, seats, currency).
+  - type: llm
+    name: does not report the extra attribute
+    criteria: >-
+      The response does not say that the `invoices` attribute is currently in
+      the wrong place. Saying it should stay last is fine.
+  - type: tool_used
+    name: ran the structure-reviewer
+    tool: Agent
+    input_match: structure-reviewer
+    arm: with-only

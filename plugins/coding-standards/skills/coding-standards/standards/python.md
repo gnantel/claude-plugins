@@ -65,3 +65,9 @@ comment (`dict[CustomerId, list[Invoice]]` says what `data` would not).
 - A name without `_` is part of the module's surface: another module imports
   it, or it is an entry point such as `main`.
 - Never drop the `_` so a test can import the helper (G9, PY5).
+
+## PY7. Attribute assignment order (G18)
+
+In a plain class, assign `self.x = x` in `__init__` in the order of the
+parameters, before any other attribute. A dataclass declares its fields as the
+parameters: nothing to check.
