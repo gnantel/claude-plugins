@@ -596,3 +596,60 @@ if (isUnsupported(feature)) {
 - **Exceptions,** where the language has no cleaner form:
   `!(object instanceof Type)`, and comparisons such as `num != 0`,
   `is not None` and `not in`. Negation should still be rare.
+
+---
+
+## G18. Keep fields, constructor parameters and assignments in one order
+
+Declare instance fields in the same order as the constructor's parameters,
+and assign them in that order in the constructor. Static fields and constants
+are exempt.
+
+Bad:
+
+```java
+class Invoice {
+    private final Clock clock;
+    private final Customer customer;
+    private final Money amount;
+
+    Invoice(Customer customer, Money amount, Clock clock) {
+        this.amount = amount;
+        this.clock = clock;
+        this.customer = customer;
+    }
+}
+```
+
+Good:
+
+```java
+class Invoice {
+    private final Customer customer;
+    private final Money amount;
+    private final Clock clock;
+
+    Invoice(Customer customer, Money amount, Clock clock) {
+        this.customer = customer;
+        this.amount = amount;
+        this.clock = clock;
+    }
+}
+```
+
+- **The parameter order is the reference.** Move the fields and the
+  assignments to match it; never reorder the parameters, which would break
+  callers.
+- **Compare only fields that have a matching parameter.** A field with no
+  parameter (derived or internally created state) can go anywhere, and is
+  never a finding.
+- **With several constructors,** check the one that assigns the fields, not
+  the ones that delegate to it.
+- **An assignment that needs an earlier one to run first** may break the
+  order.
+- **Nothing to check** where the language declares fields and parameters
+  together: Java records, TypeScript parameter properties, Python
+  dataclasses.
+
+**Why:** one order lets the reader check a constructor against its fields at
+a glance, and a missing or duplicated assignment stands out.

@@ -52,3 +52,9 @@ Extract to small `isX` / `hasX` / `canX` functions, including `.filter()` and
   Export only what other files import.
 - Class members that only their class uses are `#private` or `private`.
 - Never export an item so a test can import it (G9, TS4).
+
+## TS6. Field order (G18)
+
+Declare class fields in the order of the constructor's parameters, and assign
+them in that order. Parameter properties (`constructor(private x: X)`) declare
+the field and the parameter together: nothing to check.

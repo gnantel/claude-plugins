@@ -49,3 +49,5 @@ Load it before writing or changing Java, Python, Rust or TypeScript code.
   inside a small named predicate whose whole body is the negation. Fine
   where the language has no cleaner form: `instanceof`, `!=`, `is not None`,
   `not in`.
+- Instance fields, constructor parameters and constructor assignments share
+  one order: the parameters'. Static fields and constants are exempt.
