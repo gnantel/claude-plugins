@@ -1,6 +1,6 @@
 {
   "name": "spring-boot",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Spring Boot conventions: one Configuration per feature package, Settings records with YAML defaults, constructor injection only. Enable per project; its reviewer joins /pr-workflow:review-branch automatically.",
   "license": "MIT",
   "author": {
