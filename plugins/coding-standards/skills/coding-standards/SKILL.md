@@ -36,7 +36,9 @@ The ones most often missed:
    that aren't already above it, depth first. A second public function goes
    after the first one's whole helper tree. Each helper's complete subtree
    precedes the next sibling helper, branches in written order. A private
-   leaf utility called by three or more functions goes at the bottom.
+   leaf utility called by three or more functions goes at the bottom. In test
+   files, tests come first, a helper used by one test goes right below it and
+   helpers used by several tests go at the bottom or in their own file.
 9. **G14:** narrowest visibility by default: private unless something
    outside the module or class uses it, through the construct or, in
    Python, a leading `_`. Tests are not users.

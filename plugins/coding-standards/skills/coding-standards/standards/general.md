@@ -333,6 +333,18 @@ calls them, depth first.
   file) and at least three different functions in the file call it. A helper
   with fewer callers, or one that calls other functions in the file, is a
   shared helper and follows the rule above.
+- **Test files** use this order instead of the two rules above for shared
+  helpers and utilities:
+  - Tests come first. Fields and setup methods, such as `@BeforeEach`, stay
+    above them.
+  - A helper used by one test goes directly below that test.
+  - A helper used by several tests goes at the bottom of the file, however
+    many call it, even if it calls other helpers.
+  - Helpers used by several test files, or large enough to be their own
+    concept (a set of fakes, G4), go in their own file.
+  - A helper goes above the tests only where the language needs it defined
+    before use, such as a Python function that builds the values for
+    `@pytest.mark.parametrize`.
 - Constants, types, imports and fields stay where the language expects them,
   at the top. In Java that means fields and constructors first, then each
   public method followed by its private helpers, rather than all public

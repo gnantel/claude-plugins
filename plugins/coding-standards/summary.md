@@ -32,7 +32,9 @@ Load it before writing or changing Java, Python, Rust or TypeScript code.
   precedes the next sibling, branches in written order, any visibility
   (the second public function goes after the first one's whole helper
   tree); a private leaf utility called by three or more functions goes at the
-  bottom.
+  bottom. In test files, tests come first, a helper used by one test goes
+  right below it and helpers used by several tests go at the bottom or in
+  their own file.
 - Write idiomatic code for each language (its standard library and
   established idioms); when unsure, work out the idiomatic way first. These
   explicit rules win where an idiom conflicts with them.
