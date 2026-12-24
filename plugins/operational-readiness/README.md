@@ -26,7 +26,7 @@ Each project describes its own tools in `.claude/operational.md`, for example:
 # Operational conventions
 
 - Metrics: Micrometer, Prometheus naming (`snake_case`, `_total`, `_seconds`).
-- Logging: SLF4J + Logback JSON encoder; every log has `request_id`.
+- Logging: SLF4J + Log4j2 with `JsonTemplateLayout`; every log has `request_id`.
 - Resilience: resilience4j; default retry 3 attempts, exponential backoff.
 - Tracing: OpenTelemetry; HTTP and DB clients auto-instrumented; semantic conventions for attributes.
 - Feature flags: OpenFeature through `app.flags`, flagd provider; names `<area>.<change>` in kebab-case.
