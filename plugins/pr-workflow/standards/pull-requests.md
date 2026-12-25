@@ -239,3 +239,30 @@ and tell the user why.
 
 **Other people's threads stay with the user.** Don't reply to or resolve
 threads started by anyone else; report them.
+
+## PR9. Each leaf issue is implemented in its own child session
+
+The session the user talks to plans, writes issues and answers questions.
+It does not implement an issue itself, so the user can see and steer the
+work as a session of its own.
+
+- **When the user says to start an issue,** the session starts a child
+  session for it with the brief from `issues.py brief`, tells the user and
+  links the session. This holds for a single issue too. Writing an issue is
+  not the user's word to start it.
+- **The child has its own worktree and branch** (PR2), cut from the freshly
+  fetched `origin/<default>`, or from the parent branch when stacking
+  (PR3).
+- **A child session implements its issue itself.** It never starts another
+  child session.
+- **The child owns its PR until it merges,** including the user's review
+  comments (PR8). The planning session forwards comments to the child
+  instead of fixing them itself.
+- **Exceptions:** the user asks for the issue to be done in the current
+  session, or the environment cannot start sessions (no tool for it is
+  available; the desktop app's `start_session` is one). Then the current
+  session implements the issue in a worktree entered with `EnterWorktree`,
+  and says so.
+- **After a merge,** run `cleanup`, which also fast-forwards the local
+  default branch, and offer to archive the child session. Archiving is
+  offered, never done unasked.

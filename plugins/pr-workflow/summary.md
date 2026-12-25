@@ -32,3 +32,9 @@ Full rules: `standards/pull-requests.md` in the pr-workflow plugin.
 - Post with the loop's `copilot_review.py reply` and `resolve`. Ignore the
   user's pending (unsubmitted) review and leave threads unanswered while a
   draft exists. Other people's threads stay theirs: report them.
+- Implement each leaf issue in its own child session (PR9): when the user
+  says to start an issue, start one with the brief from the `issues` skill,
+  tell the user and link it. The child owns its PR until it merges, so
+  forward review comments to it. A child implements its issue itself and
+  starts no child. Exceptions: the user asks to do it in the current
+  session, or no tool can start sessions; then say so.
