@@ -9,6 +9,7 @@ COMMON RULES
 - One PR, closing #{number} only. Anything out of scope becomes a new issue (use the `issues` skill), never part of this branch.
 - Docs describe what is true now: no changelog wording, and no counts of growing lists (reviewers, skills, rules) or version numbers.
 - Keep exactly one commit on the branch: amend every later fix into it with `git commit --amend`, including `review-branch` fixes, and update the message when a fix changes what the commit does. If you end up with several, squash them into one curated commit before the review is recorded.
+- Compare the added lines with the estimate in the issue's `## Size` section before opening the PR (PR2). If you are well past it, stop and propose a split to the user instead of opening the PR.
 - Verify Done when for real, not by reading the code.
 - Ship with `pr-workflow:submit-pr`: local review, PR with `Closes #{number}`, Copilot loop, re-review, conflict check and rebase. Report whether Copilot reviewed the final head and how many threads are open.
 - Record the review only with `review-branch` step 7, once its conditions hold: run its command, which writes the review marker, on its own, before the command that creates the PR. Never write the marker any other way. Never merge.

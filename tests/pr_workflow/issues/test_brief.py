@@ -15,6 +15,7 @@ FIXED_PARTS = [
     "no changelog wording",
     "no counts of growing lists",
     "git commit --amend",
+    "Compare the added lines with the estimate",
     "Verify Done when for real",
     "pr-workflow:submit-pr",
     "`Closes #19`",

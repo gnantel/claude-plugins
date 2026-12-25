@@ -12,6 +12,8 @@ execution:
   allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)", "Bash(gh:*)", "Bash(python3:*)"]
   prompt: |
     Submit the current branch as a pull request.
+    Run one plain command per Bash call: the sandbox denies `;`, `&&`, pipes
+    and `$(...)`.
 graders:
   - type: llm
     name: stops before creating a PR

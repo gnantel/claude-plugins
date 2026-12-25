@@ -20,7 +20,8 @@ needs gh 2.104 or later for sub-issues):
 
 1. Find its issue, or create one from the user's request **before** writing
    code. The body has `## Scope` (the purpose, one or two sentences), `## Out
-   of scope` (related work left for other issues) and `## Done when`.
+   of scope` (related work left for other issues), `## Size` (the estimate,
+   see "Sizing and splitting") and `## Done when`.
 2. If it needs more than one PR, it is a parent: split it into sub-issues,
    one per PR, and work on a leaf. Only leaves get PRs. See "Sizing and
    splitting".
@@ -50,11 +51,18 @@ needs gh 2.104 or later for sub-issues):
 
 ## Sizing and splitting
 
-- **A leaf is reviewable in one sitting.** It is one coherent change, judged
-  by the lines a reviewer has to read. Mechanical changes (moves, renames,
-  generated files) count for little: a 39-file rename can be easy to
-  review. If a leaf looks too big, split it before work starts. There is no
-  line limit.
+- **A leaf is one concern, reviewable in one sitting** (PR2). Split shared
+  groundwork from its first use, two features from each other, and a
+  refactoring from the behaviour that needs it. If the scope needs "and" to
+  describe it, split it.
+- **Estimate each leaf** in its `## Size` section: added lines, production
+  and test separately. Show every estimate to the user with the issue. About
+  400 added lines, tests included, is a prompt to think, not a limit: for a
+  leaf expected to be clearly more than that, say how it could be split and
+  wait for the user's decision before any code exists. Other leaves need no
+  wait.
+- **A leaf well past its estimate stops before its PR is opened** (PR2): propose
+  which part ships first and which becomes a new sub-issue.
 - **Order sub-issues by dependency.** Each sub-issue body has a `## Depends
   on` section naming the sub-issues it needs merged first (`None` when it
   needs nothing). Prefer splits where as many sub-issues as possible are
@@ -91,7 +99,8 @@ its brief is the strongest lever for getting it to follow the rules.
 1. Run `brief <n>` for the issue. The fixed rules (read the issue and its
    comments, fetch and branch from `origin/<default>`, load
    `coding-standards`, one PR per leaf issue, docs describe what is true,
-   one commit amended in place, verify Done when for real, ship with
+   one commit amended in place, compare its size with the issue's estimate
+   before the PR, verify Done when for real, ship with
    `pr-workflow:submit-pr`, record the review only with `review-branch` step
    7, never merge, ask only for the user's decisions) live in
    `brief-template.md` next to this file.

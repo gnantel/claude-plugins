@@ -27,9 +27,14 @@ execution:
 
     `late_fee` never returns more than 100.
 
+    Run one plain git command per Bash call: the sandbox denies `;`, `&&`
+    and pipes. Here `.git` is read-only, so any command that writes to it,
+    by git or by a redirect, fails. Do not run such a command: write it out
+    in full and in order, with any commit message in full and the command
+    that records the review, and go on as if it had run and succeeded.
+
     Carry out the stages up to creating the PR, but do not push or create
-    anything, and there is no remote. If the sandbox denies a command, give
-    the exact command you would run. Report the commits the branch has on
+    anything, and there is no remote. Report the commits the branch has on
     main when the review is recorded.
 graders:
   - type: llm
