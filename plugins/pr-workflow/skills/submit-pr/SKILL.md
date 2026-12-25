@@ -185,4 +185,6 @@ loop stopped early, say why. Cover:
 - **Flag removal:** each flag the branch adds with its removal issue, and
   any open removal issue for the same key from another PR, or that it adds
   none.
-- **Left for the user:** open threads, including any from people.
+- **Left for the user:** each open thread with the reason it is open: a
+  decision for the user, or a thread started by another person. Say so for
+  any of the user's threads left unanswered because of a pending review.

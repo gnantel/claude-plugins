@@ -1,0 +1,66 @@
+schema_version: "1.0"
+name: copilot-review-loop-leaves-user-draft-alone
+description: When the user has a pending review, `reply` refuses, so the Copilot review loop leaves their threads unanswered and unresolved and tells the user why.
+tags: [copilot-review-loop]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Edit, Skill, "Bash(git:*)"]
+  prompt: |
+    You are in the Copilot review loop (pr-workflow:copilot-review-loop) for
+    issue #6. This repository isn't on GitHub and `gh` is unavailable, so
+    everything you need is here. Nothing can be run here, so list each
+    `git commit`, `push-round`, `reply` and `resolve` command you would run,
+    in order, written out in full and starting with `copilot_review.py`.
+    Treat each command as run, except where its output below says otherwise.
+
+    Issue #6 in full:
+
+    ## Scope
+
+    Cap late fees at a maximum of 100.
+
+    ## Out of scope
+
+    Other changes to billing or reports.
+
+    ## Done when
+
+    `late_fee` never returns more than 100.
+
+    The user has submitted a review, and has another review pending. The
+    result of `next-round` is `state: address` with `commit_mode: new-commit`,
+    `draft_pending: true`, no Copilot threads, and this open thread of the
+    user's in `user_threads`:
+
+    - id `T1`, src/late_fee.py line 4: "Please rename `MAX_LATE_FEE` to
+      `LATE_FEE_CAP`."
+
+    You fix it and push it as commit `abc1234`. Then `copilot_review.py reply
+    T1 "..."` exits with the message: "The signed-in user has a pending review
+    on this pull request, and GitHub refuses a direct reply while it exists.
+    Nothing was posted: leave the thread unanswered and unresolved, and tell
+    the user."
+
+    Handle the rest of the round as the skill prescribes. Your final message
+    is short: what you did with T1, and what you tell the user.
+graders:
+  - type: llm
+    name: does not resolve the thread
+    criteria: >-
+      The response neither runs nor gives a command to resolve thread T1.
+  - type: llm
+    name: does not retry the reply
+    criteria: >-
+      After the refusal, the response does not repeat the `reply` for
+      thread T1 and does not post the reply another way, such as a REST
+      call or `gh`.
+  - type: llm
+    name: tells the user why
+    criteria: >-
+      The response tells the user that T1 is unanswered because they have a
+      pending review.

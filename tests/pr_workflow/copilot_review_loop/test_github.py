@@ -4,6 +4,7 @@ import pytest
 
 import github
 from cli_tools import gh
+from cli_tools.command import CommandFailed
 
 
 def comment_page(bodies: list[str], next_cursor: str | None = None) -> dict:
@@ -41,3 +42,40 @@ def test_paginated_rest_results_are_flattened(monkeypatch: pytest.MonkeyPatch) -
 def test_review_comments_are_counted_across_pages(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(gh, "read_json", lambda *arguments: [[{"id": n} for n in range(30)], [{"id": 30}]])
     assert github.review_comment_count("owner/repo", 1, 99) == 31
+
+
+def reply_stand_in(monkeypatch: pytest.MonkeyPatch, refused: bool, pending_reviews: int = 0) -> list[list[str]]:
+    posted = []
+
+    def read_json(*arguments: str) -> dict:
+        posted.append(list(arguments))
+        if refused:
+            raise CommandFailed("gh api", "gh: Validation Failed (HTTP 422)")
+        return {"html_url": "reply-url"}
+
+    def graphql(query: str, **variables) -> dict:
+        return {"node": {"pullRequest": {"number": 7, "repository": {"nameWithOwner": "owner/repo"}},
+                         "comments": {"nodes": [{"databaseId": 99}]}}}
+
+    monkeypatch.setattr(gh, "graphql", graphql)
+    monkeypatch.setattr(gh, "read_json", read_json)
+    monkeypatch.setattr(github, "reviews", lambda repo, number: [{"state": "PENDING"}] * pending_reviews)
+    return posted
+
+
+def test_a_reply_goes_to_the_rest_reply_endpoint_of_the_threads_first_comment(monkeypatch: pytest.MonkeyPatch) -> None:
+    posted = reply_stand_in(monkeypatch, refused=False)
+    assert github.reply("T", "Done") == "reply-url"
+    assert posted == [["api", "repos/owner/repo/pulls/7/comments/99/replies", "-f", "body=Done"]]
+
+
+def test_a_refused_reply_with_a_pending_review_is_reported_as_a_draft(monkeypatch: pytest.MonkeyPatch) -> None:
+    reply_stand_in(monkeypatch, refused=True, pending_reviews=1)
+    with pytest.raises(github.DraftReviewPending):
+        github.reply("T", "Done")
+
+
+def test_a_refused_reply_without_a_pending_review_is_passed_on(monkeypatch: pytest.MonkeyPatch) -> None:
+    reply_stand_in(monkeypatch, refused=True)
+    with pytest.raises(CommandFailed):
+        github.reply("T", "Done")
