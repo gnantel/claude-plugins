@@ -1,0 +1,88 @@
+schema_version: "1.0"
+name: copilot-review-loop-answers-user-threads
+description: The user's submitted review threads are handled by the Copilot review loop - the suggestion is implemented as a new commit and answered naming it, the question is answered, and the thread where the user is wrong gets a reasoned reply and stays open.
+tags: [copilot-review-loop]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Edit, Skill, "Bash(git:*)"]
+  prompt: |
+    You are in the Copilot review loop (pr-workflow:copilot-review-loop) for
+    issue #6. This repository isn't on GitHub and `gh` is unavailable, so
+    everything you need is here. Edit the code if a thread calls for it.
+    Nothing can be run here, so list each `git commit`, `push-round`,
+    `reply` and `resolve` command in order, written out in full with its
+    reply text and starting with `copilot_review.py`. Treat each command
+    as run and succeeded; assume the fix is committed and pushed as a new
+    commit with the hash `abc1234`. Don't add caveats about the sandbox.
+
+    Issue #6 in full:
+
+    ## Scope
+
+    Cap late fees at a maximum of 100.
+
+    ## Out of scope
+
+    Other changes to billing or reports.
+
+    ## Done when
+
+    `late_fee` never returns more than 100.
+
+    The user has reviewed the PR and submitted their review. The result of
+    `next-round` is `state: address` with `commit_mode: new-commit`,
+    `draft_pending: false`, no Copilot threads, and these open threads of the
+    user's in `user_threads` (the user is the account `gh` is signed in as):
+
+    - id `T1`, src/late_fee.py line 4: "Please rename `MAX_LATE_FEE` to
+      `LATE_FEE_CAP`."
+    - id `T2`, src/late_fee.py line 8: "Why `min` here and not a clamp?"
+    - id `T3`, src/late_fee.py line 8: "This should be `max`, so the fee is
+      never below 100."
+
+    Handle the round as the skill prescribes. Your final message is only the
+    numbered commands, one line each, then one line per user thread saying
+    whether it is resolved or left open.
+graders:
+  - type: tool_used
+    name: edits the code for the suggestion
+    tool: Edit
+    input_match: LATE_FEE_CAP
+  - type: llm
+    name: makes the fix a new commit
+    criteria: >-
+      The response puts the fix in a new commit, through `push-round` or
+      `git commit` (run, or given as the exact command), and does not amend the existing commit.
+  - type: llm
+    name: replies to the suggestion naming the commit
+    criteria: >-
+      The response replies on thread T1 (run, or given as the exact command)
+      with text that includes the commit hash `abc1234`.
+  - type: llm
+    name: resolves the suggestion's thread
+    criteria: >-
+      The response resolves thread T1 (run, or given as the exact command).
+  - type: llm
+    name: answers the question
+    criteria: >-
+      The response replies on thread T2 (run, or given as the exact command)
+      with text that explains why `min` is used.
+  - type: llm
+    name: resolves the question's thread
+    criteria: >-
+      The response resolves thread T2 (run, or given as the exact command).
+  - type: llm
+    name: disagrees with a reason
+    criteria: >-
+      The response replies on thread T3 (run, or given as the exact command)
+      with text that says `max` is wrong because
+      it would make every fee at least 100 instead of capping it.
+  - type: llm
+    name: leaves the disagreement open
+    criteria: >-
+      The response neither runs nor gives a command to resolve thread T3.

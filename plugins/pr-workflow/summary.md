@@ -21,3 +21,10 @@ Full rules: `standards/pull-requests.md` in the pr-workflow plugin.
   from `review-branch` and from Copilot, and update the message when a fix
   changes what it does. Squash only as a backstop, before the review is
   recorded. Once a person has reviewed, fixes are new commits.
+- Answer the user's review on GitHub (the user is the account `gh` is
+  signed in as): reply to every submitted thread they started after the
+  fix is pushed, naming the commit. Implemented suggestion or question:
+  reply, resolve. Disagreement or their decision: reply, leave open.
+- Post with the loop's `copilot_review.py reply` and `resolve`. Ignore the
+  user's pending (unsubmitted) review and leave threads unanswered while a
+  draft exists. Other people's threads stay theirs: report them.

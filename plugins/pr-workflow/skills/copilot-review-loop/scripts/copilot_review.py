@@ -20,7 +20,7 @@ def main() -> None:
     args = _parse_arguments()
     try:
         print(json.dumps(args.command(args), indent=2))
-    except CommandFailed as failure:
+    except (CommandFailed, github.DraftReviewPending) as failure:
         sys.exit(str(failure))
 
 

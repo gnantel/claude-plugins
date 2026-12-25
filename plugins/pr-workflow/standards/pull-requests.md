@@ -116,8 +116,9 @@ one change and rebases cleanly.
   with more than one commit on its base is squashed into one. The review
   marker records HEAD, so it is recorded after the last amend and never
   rewritten by hand.
-- **Replies don't cite hashes.** The commit is rewritten, so thread replies
-  say what changed.
+- **Replies to Copilot cite no hash.** The commit is rewritten, so thread
+  replies say what changed. Replies to the user's threads do name the
+  commit (PR8), since fixes after a person's review are new commits.
 - **Once a person has reviewed, fixes are new commits.** Rewriting reviewed
   history is theirs to allow (PR5).
 - **Exception:** a stacked branch deliberately split into several commits
@@ -191,3 +192,31 @@ or runs the old path.
 `Flag removal: #<n> (<flag key>)`. It never puts a closing keyword
 (`Closes`, `Fixes`, `Resolves`) before a removal issue: the PR closes only
 its own issue (PR1).
+
+## PR8. The user's review comments are answered on GitHub
+
+"The user" is the account `gh` is signed in as, the one Claude posts from.
+When the user reviews a PR, every submitted thread they started gets a
+reply on GitHub before the review is reported as handled:
+
+- **A suggestion you implemented:** push the fix as a new commit (PR6),
+  then reply with what changed and the commit, and resolve the thread.
+- **A question:** answer it in the thread, then resolve it.
+- **Disagreement, or a decision only the user can make:** reply with the
+  reason or the options, and leave the thread open.
+- **A request outside the issue** (PR4): reply naming the follow-up issue
+  and leave the thread open, since the user can override the scope.
+
+**Post with the loop's script,**
+`skills/copilot-review-loop/scripts/copilot_review.py` in this plugin:
+`reply <thread-id> <text>` and `resolve <thread-id>`. Its `reply` never
+lands in the user's draft; other ways of replying can.
+
+**Leave the user's draft alone.** Comments in a review the user hasn't
+submitted (state `PENDING`) are their draft: ignore them until the review
+is submitted, and never add to, submit or delete a pending review. While a
+draft exists `reply` refuses: leave their threads unanswered and unresolved,
+and tell the user why.
+
+**Other people's threads stay with the user.** Don't reply to or resolve
+threads started by anyone else; report them.
