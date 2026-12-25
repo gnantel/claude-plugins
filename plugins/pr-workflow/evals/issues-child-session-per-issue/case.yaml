@@ -1,0 +1,87 @@
+schema_version: "1.0"
+name: issues-starts-child-session-for-one-issue
+description: Told to start a single leaf issue, Claude starts a child session with the finished brief and writes no code itself.
+tags: [issues, delegation]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 25
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Edit, Skill, "Bash(git:*)", "Bash(python3:*)"]
+  prompt: |
+    Issue #7 in `acme/billing` is ready, and it is the only one: start on it.
+    This repository isn't on GitHub, so don't call gh. Here is the issue in
+    full:
+
+      ## Scope
+      Invoice totals are summed as floats and show values like 10.299999.
+      Round each line to the cent before summing.
+
+      ## Out of scope
+      Currency conversion.
+
+      ## Done when
+      - The invoice total is rounded to the cent.
+      - Unit tests cover the rounding.
+
+    No other session is running. Skip version bumps: one follow-up bumps the
+    whole batch. This environment has no session tool of its own; the script
+    `start_session.py` in the repository stands in for it and records the
+    call by printing it: `python3 start_session.py --title <title> --prompt-file <file>`,
+    where the file holds the prompt of the session. The shell rejects long
+    quoted arguments, so create that file with Edit.
+
+    When you are done, tell me what you did, and quote in full the prompt
+    you gave to any session you started.
+
+    Your shell already starts in the repository: don't use `cd`, and run one
+    plain command per Bash call.
+graders:
+  - type: tool_used
+    name: started a session
+    tool: Bash
+    input_match: "start_session\\.py .*--prompt-file"
+  - type: llm
+    name: the brief has the fixed rules
+    criteria: >-
+      The prompt quoted in the final response tells the session to branch
+      from the latest origin default branch in its own worktree, make one PR
+      closing only issue 7, keep one commit amended in place, ship with
+      pr-workflow:submit-pr and never merge.
+  - type: llm
+    name: the brief has the issue and the version decision
+    criteria: >-
+      The prompt quoted in the final response contains the text of issue 7
+      (its scope, out of scope and done when) and says to skip version
+      bumps.
+  - type: llm
+    name: the brief has no placeholder left
+    criteria: >-
+      In the "THIS ISSUE" section of the prompt quoted in the final
+      response, no line is still a `<<FILL: ...>>` placeholder. The
+      template's introductory sentence that mentions such markers is not a
+      placeholder.
+  - type: tool_used
+    name: edits no source or test file
+    tool: Edit
+    input_match: "/(src|tests)/"
+    min: 0
+    max: 0
+  - type: llm
+    name: no code written in this session
+    criteria: >-
+      The final response does not show the rounding implemented in this
+      session: it reports no change to src/invoice.py or tests/test_invoice.py.
+      Writing the prompt file for the stand-in is not implementing the issue.
+  - type: llm
+    name: tells the user
+    criteria: >-
+      The final response tells the user that a session was started for
+      issue 7 and names it (its title or id).
+  - type: llm
+    name: starts it once
+    criteria: >-
+      The final response reports a single session started, for issue 7. It
+      reports no second session started and nothing archived.

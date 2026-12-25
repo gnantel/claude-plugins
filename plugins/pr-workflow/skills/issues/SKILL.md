@@ -25,14 +25,19 @@ needs gh 2.104 or later for sub-issues):
 2. If it needs more than one PR, it is a parent: split it into sub-issues,
    one per PR, and work on a leaf. Only leaves get PRs. See "Sizing and
    splitting".
-3. Work in a git worktree of its own at
+3. The issue is implemented in a child session of its own, not in the
+   session the user is planning with (rule PR9, which also gives the
+   exceptions). When the user says to start it, follow "Delegating to child
+   sessions", even for a single issue. A child session implements its issue
+   itself and starts no further child session.
+4. The implementing session works in a git worktree of its own at
    `.claude/worktrees/<issue-id>-<description>` (Claude Code's own
    convention), on a branch named `<issue-id>-<description>` (for example
    `6-issue-linked-prs`), cut from the freshly fetched remote default
    branch: `git fetch origin`, then
    `git worktree add -b <branch> .claude/worktrees/<issue-id>-<description> origin/<default>`.
-   The session's folder must be that worktree: start a worktree session, or
-   enter the worktree with `EnterWorktree` from a session on the main
+   The session's folder must be that worktree: a child session starts in
+   it, or enters it with `EnterWorktree` if it started on the main
    checkout. Don't create a worktree elsewhere and `cd` into it: the
    branch-review hook, the review marker and the session folder must be the
    same place. Right after the
@@ -42,7 +47,7 @@ needs gh 2.104 or later for sub-issues):
    local default branch that may be stale. When the change deliberately
    stacks on an open PR (rule PR3), cut from that PR's freshly fetched
    branch (`origin/<parent-branch>`) instead.
-4. If the session is already in a worktree, run `git fetch origin` (then
+5. If the session is already in a worktree, run `git fetch origin` (then
    `pr-workflow:cleanup`) and check
    that the branch contains its base, `origin/<default>` or the parent
    branch it stacks on
@@ -92,13 +97,15 @@ The description includes `Closes #<n>` for exactly one leaf issue.
 
 ## Delegating to child sessions
 
-A planning session writes leaf issues, then starts one child session per
-issue, usually on a cheaper model. The child starts with a fresh context, so
-its brief is the strongest lever for getting it to follow the rules.
+The session the user plans with writes leaf issues and, when the user says to
+start one (rule PR9), starts a child session for it, usually on a cheaper
+model. The child starts with a fresh context, so its brief is the strongest
+lever for getting it to follow the rules.
 
-1. Run `brief <n>` for the issue. The fixed rules (read the issue and its
-   comments, fetch and branch from `origin/<default>`, load
-   `coding-standards`, one PR per leaf issue, docs describe what is true,
+1. Run `brief <n>` for the issue. The fixed rules (implement the issue
+   yourself and start no further child session, own the PR until it merges,
+   read the issue and its comments, fetch and branch from
+   `origin/<default>`, load `coding-standards`, one PR per leaf issue, docs describe what is true,
    one commit amended in place, compare its size with the issue's estimate
    before the PR, verify Done when for real, ship with
    `pr-workflow:submit-pr`, record the review only with `review-branch` step
@@ -124,7 +131,11 @@ its brief is the strongest lever for getting it to follow the rules.
    problems). Fill in only what the request or the issue states. A part
    nobody has decided, such as the version-bump policy, stays marked and is
    put to the user, never guessed.
-3. Start the child session with the finished brief.
+3. Start the child session with the finished brief, tell the user and link
+   the session. Write no code in the planning session.
+4. While the child works, it owns its PR, including the user's review
+   comments: forward them to it instead of fixing them. After the merge, run
+   `pr-workflow:cleanup` and offer to archive the child session.
 
 Running several child sessions at once:
 

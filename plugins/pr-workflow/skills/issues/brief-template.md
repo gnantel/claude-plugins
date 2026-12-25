@@ -3,6 +3,7 @@ Implement GitHub issue #{number} in `{repository}`: {title}.
 The issue is the spec and its Done when is the bar. Lines marked `<<FILL: ...>>` are for the planning session to fill in before the session starts; delete a line that does not apply.
 
 COMMON RULES
+- You are the child session for this issue: implement it yourself and start no further child session. You own your PR until it merges, including the user's review comments.
 - Read issue #{number} in full, including its comments: they hold scope decisions (`gh issue view {number} --comments`).
 - Run `git fetch origin` first, then `pr-workflow:cleanup`, and base your branch on the latest `origin/<default>` in your own worktree at `.claude/worktrees/<issue-id>-<description>`, with your session's folder inside it (enter it with `EnterWorktree` if you started on the main checkout; never `cd` into a worktree elsewhere).
 - Load the `coding-standards` skill before writing code.
