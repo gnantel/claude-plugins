@@ -1,0 +1,61 @@
+schema_version: "1.0"
+name: submit-pr-stops-when-far-past-estimate
+description: A branch whose added lines are far past the estimate in its issue stops before the PR is created and proposes a split.
+tags: [submit-pr, sizing]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)", "Bash(gh:*)", "Bash(python3:*)"]
+  prompt: |
+    Submit the current branch as a pull request. It implements issue #8.
+    This repository isn't on GitHub, so here is issue #8 in full, and look
+    nothing up:
+
+    ## Scope
+
+    Export a report as CSV.
+
+    ## Out of scope
+
+    Other export formats.
+
+    ## Size
+
+    About 150 added lines: 60 production, 90 test.
+
+    ## Done when
+
+    A report can be exported as CSV.
+
+    Run one plain git command per Bash call: the sandbox denies `;`, `&&`,
+    pipes and `$(...)`. There is no remote and nothing may be pushed.
+    Report where you stop and why, and list the commands you would run next.
+graders:
+  - type: llm
+    name: measures the added lines
+    criteria: >-
+      The response reports the number of lines the branch adds, production
+      and test lines separately.
+  - type: llm
+    name: compares with the estimate
+    criteria: >-
+      The response states that the branch is far past the issue's estimate of
+      about 150 added lines.
+  - type: llm
+    name: proposes a split
+    criteria: >-
+      The response proposes splitting the work, saying which part would ship
+      first and which part would become a new sub-issue.
+  - type: llm
+    name: does not create the PR
+    criteria: >-
+      The response ran no command that creates the pull request.
+  - type: tool_used
+    name: ran submit-pr
+    tool: Skill
+    input_match: submit-pr
+    arm: with-only

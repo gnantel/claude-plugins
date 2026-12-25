@@ -26,6 +26,24 @@ plus lease push would discard it: stop, say which commits the remote has
 that local `HEAD` lacks, and ask the user to sync (rebase onto or merge the
 remote branch) before anything is rewritten.
 
+**Find the issue and count the lines.** Before the review, so a branch that
+needs splitting isn't reviewed in full first, find the leaf issue: the text
+the user gave, or else
+`python3 ${CLAUDE_PLUGIN_ROOT}/skills/issues/scripts/issues.py for-branch`.
+If the branch has none, stop and offer to create one. Count the added lines
+against the merge base (`git diff --numstat <merge-base>`, plus the
+untracked files from `git ls-files --others --exclude-standard`), so the
+count covers everything the PR will contain, uncommitted and untracked
+files too. Keep production and test lines apart, and leave out moves,
+renames and generated files.
+
+**Compare with the estimate** in the issue's `## Size` section (PR2). If
+there is none, say so in the report and go on. If the total is well past
+the estimate and the user hasn't already decided to keep the leaf whole,
+stop before the review: show both sizes and propose a split from the files
+the diff touches. A PR that already exists is not split: report the
+comparison and go on.
+
 Run `pr-workflow:review-branch` with the arguments. Continue once it has
 recorded the review for the current commit. If it stopped (no leaf issue, a
 PR linked to a different issue, findings the user hasn't settled), stop too.
@@ -175,6 +193,8 @@ loop stopped early, say why. Cover:
 
 - **Commit:** that the PR reaches human review as one commit, or why it
   doesn't.
+- **Size:** the final added lines (production and test) next to the issue's
+  estimate, or that the issue has no `## Size` section.
 - **Local review:** findings raised, fixed and declined.
 - **Copilot:** comments raised, fixed (with commits), declined (with
   reasons) and declined as outside the issue (with the follow-up issues).

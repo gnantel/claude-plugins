@@ -5,6 +5,10 @@ Full rules: `standards/pull-requests.md` in the pr-workflow plugin.
 - Every change starts from a leaf GitHub issue written before the work
   (scope, out of scope, done when); use the `issues` skill. Work needing
   several PRs is a parent issue split into sub-issues first.
+- Each leaf is one concern (shared groundwork and its first use are
+  separate leaves) with an estimate of added lines in its `## Size`
+  section. A leaf well past its estimate stops, and a split is proposed,
+  before its PR is opened (PR2).
 - One PR closes exactly one leaf issue (`Closes #<n>`). In scope: the
   issue, fixes to its own changes within that scope, and minimal
   supporting changes.

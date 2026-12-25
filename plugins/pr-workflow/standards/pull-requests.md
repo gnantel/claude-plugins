@@ -40,6 +40,10 @@ Add the Spring Boot conventions plugin (rules SB1–SB6 and its reviewer).
 
 The Copilot review loop and G11 (separate issues).
 
+## Size
+
+About 250 added lines: 150 production, 100 test.
+
 ## Done when
 
 The plugin, its rules and reviewer exist, and the reviewer passes a sample
@@ -50,10 +54,25 @@ Spring repository.
   sub-issues, one per PR, before starting. Only leaves get PRs. Nesting
   depth is the hierarchy: a parent for the goal, leaves for the units of
   work.
-- **Each leaf is reviewable in one sitting**, judged by the lines a
-  reviewer has to read; mechanical changes (moves, renames, generated
-  files) count for little. A leaf that looks too big is split before work
-  starts.
+- **Each leaf is one concern and reviewable in one sitting.** Shared
+  groundwork and its first use are separate leaves, as are two features, or
+  a refactoring and the behaviour that needs it. A scope that needs "and"
+  to describe it is a sign to split. Groundwork merged before its first use
+  is fine: its own tests are its first user.
+- **Each leaf has an estimate** in a `## Size` section: the added lines,
+  production and test separately. The user sees every estimate with its
+  issue.
+- **About 400 added lines, tests included, is a prompt to think, never a
+  limit.** For a leaf expected to be clearly more than about 400, say how it
+  could be split and wait for the user's decision before any code exists; it
+  stays whole only for a stated reason. Smaller leaves need no wait. Added
+  lines are counted against the merge base, and moves, renames and generated
+  files are left out.
+- **A leaf that ends up well past its estimate stops before its PR is
+  opened.** Well past means more than 1.5 times the estimate and more than
+  100 lines over it, counting production and test lines together. Propose a
+  split: what ships first, and what becomes a new sub-issue. If the user
+  already decided to keep the leaf whole, carry on.
 - **Sub-issues record their dependencies** in a `## Depends on` section and
   are split so that as many as possible are independent.
 - **An issue whose code guards, validates or hardens something states its
