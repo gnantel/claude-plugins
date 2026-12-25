@@ -6,7 +6,7 @@ import pytest
 
 from cli_tools import gh, git as git_cli
 from cli_tools.command import CommandFailed
-from conftest import FakePullRequests, add_worktree, git
+from conftest import FakePullRequests, ReportedBranch, add_worktree, git
 
 
 def branches(directory: Path) -> list[str]:
@@ -157,8 +157,10 @@ def test_a_dry_run_reports_what_would_be_removed_and_removes_nothing(
     assert "7-done" in branches(main_checkout)
 
 
-def test_the_default_branch_is_never_listed(run_cleanup) -> None:
-    assert run_cleanup() == {}
+def test_the_default_branch_is_never_removed(main_checkout: Path, run_cleanup) -> None:
+    git(main_checkout, "push", "origin", "main")
+
+    assert run_cleanup() == {"main": ReportedBranch("up to date", "")}
 
 
 def test_a_commit_made_after_the_check_keeps_the_branch(

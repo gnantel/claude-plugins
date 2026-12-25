@@ -11,7 +11,7 @@ import pytest
 import cleanup
 from cli_tools import gh
 
-REPORT_LINE = re.compile(r"(?P<action>removed|would remove|skipped) (?P<branch>[^\s:]+):?(?: (?P<detail>.*))?")
+REPORT_LINE = re.compile(r"(?P<action>removed|would remove|skipped|fast-forwarded|would fast-forward|up to date) (?P<branch>[^\s:]+):?(?: (?P<detail>.*))?")
 
 
 class ReportedBranch(NamedTuple):
