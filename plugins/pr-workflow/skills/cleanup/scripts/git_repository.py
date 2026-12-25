@@ -33,6 +33,16 @@ class GitRepository:
     def branch_head(self, branch: str) -> str:
         return self._git("rev-parse", f"{_BRANCH_PREFIX}{branch}")
 
+    def ref_head(self, reference: str) -> str | None:
+        return git_cli.read("rev-parse", "--verify", "--quiet", reference, cwd=self._directory,
+                            allow_failure=True) or None
+
+    def is_ancestor(self, ancestor: str, descendant: str) -> bool:
+        return git_cli.succeeds("merge-base", "--is-ancestor", ancestor, descendant, cwd=self._directory)
+
+    def checkouts_of(self, branch: str) -> list[Worktree]:
+        return [worktree for worktree in self.worktrees() if worktree.branch == branch]
+
     def current_worktree(self) -> Path:
         return Path(self._git("rev-parse", "--show-toplevel")).resolve()
 
@@ -45,6 +55,15 @@ class GitRepository:
 
     def is_clean(self, worktree: Path) -> bool:
         return not self._git("-C", str(worktree), "status", "--porcelain", "--untracked-files=all")
+
+    def has_tracked_changes(self, worktree: Path) -> bool:
+        return bool(self._git("-C", str(worktree), "status", "--porcelain", "--untracked-files=no"))
+
+    def fast_forward_worktree(self, worktree: Path, target: str) -> None:
+        self._git("-C", str(worktree), "merge", "--ff-only", "--no-squash", "--no-overwrite-ignore", target)
+
+    def fast_forward_branch(self, branch: str, target: str, expected_head: str) -> None:
+        self._git("update-ref", f"{_BRANCH_PREFIX}{branch}", target, expected_head)
 
     def remove_worktree(self, worktree: Path) -> None:
         self._git("worktree", "remove", str(worktree))

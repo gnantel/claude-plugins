@@ -1,4 +1,4 @@
-"""Removes local branches whose pull request merged, and their clean worktrees, skipping anything that could lose work."""
+"""Fast-forwards the local default branch, then removes local branches whose pull request merged, and their clean worktrees, skipping anything that could lose work."""
 
 import argparse
 import sys
@@ -8,6 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from cli_tools.command import CommandFailed
+from default_branch import update_default_branch
 from git_repository import GitRepository, Worktree
 from pull_requests import GitHubPullRequests, PullRequest
 
@@ -27,7 +28,10 @@ def main() -> None:
     arguments = _parse_arguments()
     repository = GitRepository(Path.cwd())
     repository.fetch_prune()
-    outcomes = _clean_branches(repository, GitHubPullRequests(Path.cwd()), arguments.dry_run)
+    pull_requests = GitHubPullRequests(Path.cwd())
+    default_branch = pull_requests.default_branch()
+    print(update_default_branch(repository, default_branch, arguments.dry_run))
+    outcomes = _clean_branches(repository, pull_requests, default_branch, arguments.dry_run)
     print(_report(outcomes))
 
 
@@ -37,8 +41,8 @@ def _parse_arguments() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def _clean_branches(repository: GitRepository, pull_requests, dry_run: bool) -> list[_Outcome]:
-    default_branch = pull_requests.default_branch()
+def _clean_branches(repository: GitRepository, pull_requests, default_branch: str,
+                    dry_run: bool) -> list[_Outcome]:
     checkouts = _checkouts_by_branch(repository)
     return [_clean_branch(branch, checkouts.get(branch, []), repository, pull_requests, dry_run)
             for branch in repository.local_branches() if branch != default_branch]
