@@ -44,7 +44,7 @@ def _checkout_skip_reason(checkouts: list[Worktree], repository: GitRepository) 
     if len(checkouts) > 1:
         return "checked out in several worktrees"
     if checkouts and repository.has_tracked_changes(checkouts[0].path):
-        return f"worktree {checkouts[0].path} has uncommitted changes to tracked files"
+        return f"checkout {checkouts[0].path} has uncommitted changes to tracked files"
     return None
 
 

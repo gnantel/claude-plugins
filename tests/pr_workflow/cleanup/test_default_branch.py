@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from cli_tools import git as git_cli
-from conftest import git
+from conftest import add_worktree, git
 
 
 def test_a_behind_default_branch_checked_out_in_the_current_worktree_is_fast_forwarded(
@@ -13,6 +13,19 @@ def test_a_behind_default_branch_checked_out_in_the_current_worktree_is_fast_for
     remote_head = push_main_then_advance_origin(main_checkout)
 
     outcomes = run_cleanup()
+
+    assert outcomes["main"].action == "fast-forwarded"
+    assert git(main_checkout, "rev-parse", "main") == remote_head
+    assert (main_checkout / "remote.txt").read_text() == "from origin"
+    assert git(main_checkout, "status", "--porcelain") == ""
+
+
+def test_a_behind_default_branch_in_the_main_checkout_is_fast_forwarded_when_cleanup_runs_from_a_linked_worktree(
+        main_checkout: Path, run_cleanup) -> None:
+    remote_head = push_main_then_advance_origin(main_checkout)
+    linked = add_worktree(main_checkout, "7-work")
+
+    outcomes = run_cleanup(directory=linked)
 
     assert outcomes["main"].action == "fast-forwarded"
     assert git(main_checkout, "rev-parse", "main") == remote_head
@@ -80,7 +93,7 @@ def test_uncommitted_changes_to_tracked_files_block_the_update(main_checkout: Pa
     outcomes = run_cleanup()
 
     assert outcomes["main"].action == "skipped"
-    assert "uncommitted changes to tracked files" in outcomes["main"].detail
+    assert f"checkout {main_checkout.resolve()} has uncommitted changes to tracked files" in outcomes["main"].detail
     assert git(main_checkout, "rev-parse", "main") == before
     assert (main_checkout / "notes.txt").read_text() == "v2"
 
