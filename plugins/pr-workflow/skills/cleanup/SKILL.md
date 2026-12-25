@@ -18,11 +18,10 @@ The local default branch is fast-forwarded to `origin/<default>` only when it
 has no commits of its own and, if it is checked out, the checkout it is in has
 no uncommitted changes to tracked files. Usually it is checked out in the main
 checkout: `cleanup` updates it there, files included, even when run from
-another worktree. A branch checked out nowhere has only its ref moved, and
-only if the ref still holds the commit that was checked. It never creates a
-merge commit, rebases, resets or forces. Untracked files don't block the
-update, but git refuses to overwrite one and the refusal is reported. A
-diverged or dirty branch, a missing local branch and a missing
+another worktree. A branch checked out nowhere has only its ref moved. It
+never creates a merge commit, rebases, resets or forces. Untracked files don't
+block the update, but git refuses to overwrite one and the refusal is
+reported. A diverged or dirty branch, a missing local branch and a missing
 `origin/<default>` are reported and left alone; the rest of the cleanup still
 runs.
 
