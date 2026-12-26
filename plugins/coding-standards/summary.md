@@ -19,9 +19,11 @@ Load it before writing or changing Java, Python, Rust or TypeScript code.
 - Organize code by feature, never by layer (no top-level `services/`,
   `controllers/`, `models/`, `utils/`). A feature keeps its own code,
   config and tests together and exposes a small surface.
-- Tests live in separate files (Rust: `#[cfg(test)] #[path = "foo_tests.rs"]
-  mod tests;` beside `foo.rs`; `tests.rs` beside a `mod.rs`). Never widen visibility or add test-only code for
-  testability; interfaces/traits and injection are fine.
+- Tests live in separate files. Rust and TypeScript keep them in a `tests/`
+  folder inside the feature (TypeScript unless the project does otherwise).
+  Rust: `#[cfg(test)] #[path = "tests/foo.rs"] mod tests;` beside `foo.rs`; a
+  `mod.rs` loads `tests/mod.rs`. Never widen visibility or add test-only code
+  for testability; interfaces/traits and injection are fine.
 - Docs (READMEs, other Markdown, manifest and skill descriptions) are
   clear, not exhaustive: purpose, usage and key decisions, not the code in
   words. Detail goes close to the code. Never a changelog, and no specific

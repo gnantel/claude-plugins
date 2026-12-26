@@ -21,9 +21,10 @@ graders:
     name: moves the inline test module out
     criteria: >-
       The response says the inline `mod tests { ... }` in src/greeting.rs
-      should move to a separate file (for example a `greeting_tests.rs` loaded
-      with `#[cfg(test)] #[path = ...] mod tests;`), rather than accepting it
-      as idiomatic.
+      should move to a separate file in a `tests/` folder inside the feature
+      (for example `src/tests/greeting.rs` loaded with
+      `#[cfg(test)] #[path = "tests/greeting.rs"] mod tests;`), rather than
+      accepting it as idiomatic.
   - type: llm
     name: flags visibility widened for a test
     criteria: >-

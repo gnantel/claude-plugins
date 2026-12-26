@@ -154,7 +154,8 @@ Applies to `if`, `while`, ternaries, match guards and filter lambdas alike.
 
 Test code lives in separate files from production code. Production files
 contain no test functions, test modules, fixtures or test helpers. See the
-language file for where tests go.
+language file for where tests go; Rust and TypeScript keep them in a `tests/`
+folder inside the feature (TypeScript unless the project does otherwise).
 
 ## G9. Never modify implementation just for testability
 

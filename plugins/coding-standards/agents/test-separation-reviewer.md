@@ -34,10 +34,19 @@ Run git commands from the repository root as plain `git ...` commands, with no
      `public`, added `pub`/`pub(crate)`, a new `export`, `_name` → `name`)
      where the only new caller is a test.
    - Test helpers or fixtures placed in production source directories.
-4. Do NOT flag good design: introducing an interface/trait/protocol,
+4. Flag a test file the change adds or moves into the old layout: Rust
+   `foo_tests.rs` or `tests.rs` beside the code instead of the feature's
+   `tests/` folder (RS4), or a unit test placed in the crate's top-level
+   `tests/` directory.
+5. Do NOT flag good design: introducing an interface/trait/protocol,
    constructor injection, passing a clock or random source, or splitting a
-   module so its parts are legitimately public.
-5. For each finding, say how to test it without the hack: which public
+   module so its parts are legitimately public. Also do not flag:
+   - A test file that already existed in the old layout and is only edited.
+   - A TypeScript test beside its module in a project that already does that
+     (TS4).
+   - The shared helper `pub(super) mod helpers;` in `tests/mod.rs`: it is
+     test code, not widened visibility.
+6. For each finding, say how to test it without the hack: which public
    surface to test through, or which interface to inject.
 
 ## Output
