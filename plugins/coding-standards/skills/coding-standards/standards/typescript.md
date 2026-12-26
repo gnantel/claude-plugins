@@ -35,8 +35,9 @@ Extract to small `isX` / `hasX` / `canX` functions, including `.filter()` and
 
 ## TS4. Tests (G8, G9)
 
-- Tests live in separate `*.test.ts` files (beside the module or under a
-  `tests/` directory: follow the project's existing convention). Never put
+- Tests live in separate `*.test.ts` files, by default in a `tests/` folder
+  inside the feature (`tests/Foo.test.tsx`). A project that already keeps
+  tests beside their module keeps doing so: its convention wins. Never put
   test code in a production module.
 - Do not `export` a function only so a test can import it. Test through the
   module's real exports, or move the logic into its own module where exporting

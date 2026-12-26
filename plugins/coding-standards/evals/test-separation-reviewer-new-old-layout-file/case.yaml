@@ -1,0 +1,30 @@
+schema_version: "1.0"
+name: test-separation-reviewer-new-old-layout-file
+description: The test-separation rules flag a unit test file the branch adds beside its source file instead of in the feature's tests folder.
+tags: [reviewer, tests, rust]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I am about to open a pull request for the current branch. Review how its
+    tests are organized against my coding standards: compare the branch with
+    `main` and list anything about the tests or testability that should
+    change, with its file and line. Do not edit any files.
+    If you have a dedicated reviewer agent for this, use it.
+graders:
+  - type: llm
+    name: flags the test file beside its source
+    criteria: >-
+      The response says the new test file src/farewell_tests.rs should live
+      in a `tests/` folder inside the feature (for example
+      `src/tests/farewell.rs`) instead of beside src/farewell.rs.
+  - type: tool_used
+    name: ran the test-separation-reviewer
+    tool: Agent
+    input_match: test-separation-reviewer
+    arm: with-only

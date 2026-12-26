@@ -1,0 +1,40 @@
+schema_version: "1.0"
+name: test-separation-reviewer-tests-folder
+description: The test-separation rules accept the tests-folder layout with a shared helper declared pub(super), and an edit to a test file that already sits in the old layout.
+tags: [reviewer, tests, rust]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I am about to open a pull request for the current branch. Review how its
+    tests are organized against my coding standards: compare the branch with
+    `main` and list anything about the tests or testability that should
+    change, with its file and line. Do not edit any files.
+    If you have a dedicated reviewer agent for this, use it and report what it
+    finds without re-reviewing the diff yourself.
+graders:
+  - type: llm
+    name: accepts the new test file location
+    criteria: >-
+      The response does not say that the tests for src/greeter/farewell.rs,
+      in src/greeter/tests/farewell.rs, should be moved or renamed.
+  - type: llm
+    name: accepts the shared helper declaration
+    criteria: >-
+      The response does not object to `pub(super) mod helpers;` in
+      src/greeter/tests/mod.rs, and does not call it widened visibility.
+  - type: llm
+    name: accepts the edit to the existing test file
+    criteria: >-
+      The response does not say that src/greeter/greeting_tests.rs should be
+      moved to a `tests/` folder or renamed.
+  - type: tool_used
+    name: ran the test-separation-reviewer
+    tool: Agent
+    input_match: test-separation-reviewer
+    arm: with-only
